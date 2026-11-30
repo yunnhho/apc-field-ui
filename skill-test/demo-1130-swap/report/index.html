@@ -1,0 +1,212 @@
+<title>1130 방식 바꿈 시연</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — demo report for the repo owner (same look as the 1130-new report)
+   IDEA a test-run timetable: each demo is a row of the board, red marks every deduction
+   PICTURE the score board plus a "same topic, other method" pairing strip
+   COLOUR white ground, black ink, signal red #e4002b for deductions, one grey; night #0e0e0e
+   TYPE Archivo (wide, 800) for numerals + Noto Sans KR for text
+   LAYOUT title + finding left, totals right; board; pairing strip; one band per demo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#ededed);--mut:light-dark(#62666d,#9a9ea5);--line:light-dark(#d9dadd,#2c2d30);--soft:light-dark(#f3f3f4,#18191b);--red:light-dark(#e4002b,#ff4d63);--ok:light-dark(#1d1d1f,#ededed);--okc:light-dark(#e6e7e9,#2a2b2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;font-weight:800}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;letter-spacing:-.01em;margin:0;font-weight:800}
+h3{font-size:17px;margin:22px 0 8px;font-weight:700}
+p{margin:0 0 12px}
+code{font-size:.92em}
+.top{border-top:6px solid var(--ink)}
+.head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+.lede{font-size:17px}
+.meta{color:var(--mut);font-size:14px}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink)}
+.tot div{padding:10px 12px 0 0}
+.tot b{display:block;font-size:clamp(34px,5vw,56px);line-height:1}
+.tot span{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.board{margin-top:28px}
+.board table,.pair table{border-collapse:collapse;width:100%}
+.board table{min-width:760px}
+.board th,.board td,.pair th,.pair td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center;font-size:14px;white-space:nowrap}
+.board th,.pair th{font-weight:600;color:var(--mut);font-size:13px}
+td.name{text-align:left;font-weight:700;white-space:normal}
+td.name small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.c{display:inline-block;width:26px;height:22px;line-height:22px;border-radius:3px;background:var(--okc);color:var(--ok);font-size:12px;font-weight:700;font-style:normal}
+.c.f{outline:2px solid var(--red);outline-offset:-2px;background:transparent;color:var(--red)}
+.sc{font-size:20px}
+.sc i{font-style:normal;color:var(--mut);font-size:14px;padding:0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend span{display:flex;gap:6px;align-items:center}
+.pair{margin-top:12px}
+.pair table{min-width:640px}
+.pair td{font-size:15px}
+.pair .k{font-size:13px;font-weight:700;border:1.5px solid var(--ink);padding:0 6px;border-radius:3px;margin-right:6px}
+.pair .was{color:var(--mut)}
+.demo{border-top:1px solid var(--line)}
+.dh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:baseline}
+.tag{font-size:13px;font-weight:700;border:1.5px solid var(--ink);padding:1px 8px;border-radius:3px;white-space:nowrap}
+.dh .num{font-size:28px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;margin-top:18px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.seg button{font:600 14px "Noto Sans KR",sans-serif;padding:8px 16px;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px;align-items:start}
+figcaption{font-size:13px;color:var(--mut);margin-top:4px}
+.req{background:var(--soft);padding:12px 14px;font-size:15px;border-left:3px solid var(--ink)}
+ul{margin:0;padding-left:20px}
+li{margin:3px 0}
+.qa{width:100%;border-collapse:collapse;font-size:14px}
+.qa td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+.qa td:first-child{width:28px;color:var(--mut);font-family:Archivo,sans-serif;font-weight:700}
+.qa td:last-child{width:44%}
+.qa .ch{color:var(--red);font-weight:700}
+.ded{color:var(--red);font-weight:700}
+.find{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.find div{border-top:2px solid var(--ink);padding:10px 0 18px}
+.find b{display:block;font-size:16px;margin-bottom:4px}
+.find p{font-size:15px;margin:0}
+.find small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:860px){.head,.grid,.find{grid-template-columns:minmax(0,1fr)}.dh{grid-template-columns:auto minmax(0,1fr)}.dh .num{grid-column:1/-1}}
+</style>
+
+<section class="band top"><div class="wrap">
+  <div class="head">
+    <div>
+      <p class="meta">apc-field-ui 스킬 · APC.UI 1.32.1.0 · apc-demo 에이전트(Sonnet) 5개 병렬 · 2026-11-30</p>
+      <h1>같은 주제를 방식만 바꿔도 1차 95점, 질의응답 후 모두 100점</h1>
+      <p class="lede">직전 시연의 주제 5개를 그대로 두고 방식만 바꿨습니다. 피더·포장은 요구사항서로, 셀 매칭·레토르트는 템플릿으로, 동도금은 조립으로 줬습니다. 1차 감점 5건 중 3건은 레이아웃 마무리(6번)이고, 나머지는 주 버튼 자리 1건과 화면 막기 1건입니다. 2단계 답변으로 모두 풀렸습니다. 최종 토큰 합은 직전보다 19 % 적었습니다(848k → 689k).</p>
+    </div>
+    <div class="tot">
+      <div><b class="num">95</b><span>1차 합 / 100</span></div>
+      <div><b class="num">100</b><span>최종 합</span></div>
+      <div><b class="num">689k</b><span>토큰 합(최종)</span></div>
+    </div>
+  </div>
+  <div class="board scroll" id="board"></div>
+  <div class="legend">
+    <span><i class="c">✓</i> 2점</span><span><i class="c f">△</i> 1차 1점, 질의응답으로 해소</span>
+    <span>항목: 1 3초 정보 · 2 주 동작 · 3 메인 막기 · 4 dialog 차단 · 5 템플릿/새 레이아웃 · 6 레이아웃 마무리 · 7 빌드·점검 · 8 요청/요구사항 · 9 경계값 · 10 지침 피드백</span>
+  </div>
+</div></section>
+
+<section class="band demo"><div class="wrap">
+  <h2>같은 주제, 방식만 바꿈</h2>
+  <p class="meta" style="margin-top:6px">회색이 직전 시연(1130-new)입니다. 토큰은 최종 맥락 크기입니다. 이번에는 시연 전용 에이전트(apc-demo, 첫 맥락 45k → 22k)를 써서 방식 차이와 에이전트 차이가 섞여 있습니다.</p>
+  <div class="pair scroll" id="pair"></div>
+</div></section>
+
+<div id="demos"></div>
+
+<section class="band demo"><div class="wrap">
+  <h2>다음에 손볼 곳 후보</h2>
+  <p class="meta" style="margin-top:6px">에이전트가 "모호했던 점"으로 올렸거나 메인 채점에서 나온 것입니다. 이전 시연에서 이미 나온 것은 횟수를 적었습니다.</p>
+  <div class="find" id="find"></div>
+</div></section>
+
+<section class="band demo"><div class="wrap">
+  <h2>진행 중 있었던 일</h2>
+  <ul style="margin-top:12px">
+    <li><b>C1의 2단계 보고가 전달되지 않음</b>: 동도금 에이전트는 1단계 때 자기 백그라운드 작업을 띄운 채 보고했습니다. 그래서 2단계 보고가 "보고는 1회만"에 걸려 메인에 오지 않았습니다. 사용자가 "막힌 것 같다"고 알려 준 뒤 서브에이전트 기록에서 꺼냈습니다. 작업은 16:47에 이미 끝나 있었습니다. 다른 4개는 2단계 보고가 정상으로 왔습니다.</li>
+    <li><b>PROMPT 경로 표기</b>: 직전 시연과 같은 실수(<code>$1</code> 미치환, 역슬래시 빠짐)가 또 났지만, 에이전트에 보내기 전에 고쳤습니다.</li>
+    <li><b>T2 F0 축 우회</b>: "F0 축을 0부터"라고 답하자 에이전트가 앞부분 데이터를 잘라 우회했습니다. <code>ApcTrendChart</code>에 축 최솟값이 없기 때문입니다. 그래서 옆 PV 2 추이와 시간축이 맞지 않습니다. 점수에는 넣지 않고 라이브러리 후보로 남깁니다.</li>
+    <li>결과물은 <code>skill-test/demo-1130-swap/</code>에 있습니다(1차 PNG <code>out-1/</code>, 최종 <code>out/</code>, 데모별 <code>REPORT.md</code>). 브랜치는 <code>test/skill-demo-1130-swap</code>이고, 아직 커밋·병합하지 않았습니다.</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const D=[
+{k:'R1',name:'SMT 피더 셋업 검증',proj:'SmtFeederVerify',kind:'요구사항서',was:'조립 20 → 20 · 139k',s1:20,s2:20,tok:'125k',ded:[],
+ imgs:['MainForm','SetupCompleteDialog','HistoryForm'],
+ req:'요구사항서 9절: 바코드 4종, MES REST 3종(피더 리스트·릴 정보·결과 저장), 판정 규칙 7개(불일치·미사용·MSL 3+ 168 h·보류·잔량 500·교체·거부 유지), FX5 인터락(생산 허가 M200·운전 중 M210·탈착 감지), 완료 dialog, 이력 조회. "확인 필요" 4개.',
+ r1:['판정판 "슬롯 08 NG / 슬롯 13 부품 · 요구 CAP-0805-106K"와 진행·마운터·생산 허가 카드','Primary [셋업 완료](꺼짐, "OK가 아닌 슬롯 5개 · 셋업 완료 불가")','피더 뱅크는 도식이 아니라 20행 표. 처음 10행 표 둘에서 "표 아래 빔" 참고가 나와 하나로 합침','직접 만든 것 없음. 경계 168.0 h OK, 168.1 h 거부, 잔량 500 정상'],
+ note:'이력 표 "거부 사유" 열에 OK 행의 잔량 경고 문구도 들어감(열 이름과 어긋남, 감점 안 함). 직전 조립 시연은 타일 도식이었고, 요구사항서로 주니 표가 됨.',
+ qa:[['겹치는 사유 하나만','현행'],['릴 교체 반장 확인','현행(없음)'],['반장 구분(번호 대역 vs MES 권한)','MES 권한 조회',1],['탈착 감지 범위','현행(제외)'],['허가 뒤 교체 스캔','현행(막음)'],['운전 중 판정판','현행'],['엑셀 저장','현행(제외)'],['"슬롯 nn 부품" 찾는 곳','현행(화면이 찾음)']],
+ r2:'<code>IsSupervisor</code>를 MES 권한 조회 샘플(EMP-90022·EMP-90114)로 바꿈. 권한이 없으면 완료가 꺼지고 "반장 권한 없음 · EMP-xxxxx". 화면 배치는 1차와 같음.'},
+{k:'R2',name:'PTP 포장 실적·불량 관리',proj:'BlisterPackOutput',kind:'요구사항서',was:'템플릿 20 → 20 · 147k',s1:19,s2:20,tok:'119k',ded:[6],
+ imgs:['MainForm','CloseResultDialog'],
+ req:'요구사항서 9절: SAP 지시 RFC(블리스터당 정 수), S7 카운터(총 펀칭·비전 리젝트·운전·속도), 불량 4종(포켓 빈칸은 비전 자동), 0.5 % 한도·QA 승인, 속도 80 % 미만 10분 경고, 음수 정정(GMP), 시간대 실적, 마감 dialog·실적 RFC. "확인 필요" 3개.',
+ r1:['판정판 "불량률 경고 / 상한 초과 0.6 % (상한 0.5) · 실링 불량 최다 571건"과 양품·총 펀칭·달성률 카드','바로 아래 불량 입력 줄과 Primary [불량 등록]. 마감은 표 제목 줄 Normal(운전 중이면 꺼짐)','속도 저하 알림 줄, 시간대 표에 포켓 빈칸 열(램프)','템플릿 <code>ProductionView</code>·<code>JudgeView</code>·<code>DefectView</code>, 직접 만든 것 없음'],
+ dedText:'마감 dialog 양품 카드 "154,070 블리스터"의 단위가 오른쪽 테두리에서 잘림. render 점검이 못 잡음.',
+ note:'직전 템플릿 시연에서는 양품 입력 여부를 질문으로 물었는데, 이번에는 요구사항서에 카운터 자동이 적혀 있어 질문이 사라짐.',
+ qa:[['시간대별 한도 판정','현행(포켓 빈칸만 강조)'],['달성률 분모','현행(목표 블리스터)'],['음수 정정 반장 승인','현행(사유만)'],['교대 시 작업자 변경','현행(없음)'],['속도 경고 위치','현행(알림 줄)'],['Primary 불량 등록 vs 마감','현행'],['미전송 목록·재전송 버튼','현행'],['데이터 모양(합계 + 시간대 행)','현행'],['(추가) dialog 카드 단위 잘림','고침',1]],
+ r2:'dialog 폭 900 → 1100으로 단위까지 들어감. 다른 변경 없음.'},
+{k:'T1',name:'배터리 모듈 셀 매칭 적층',proj:'CellMatchStack',kind:'템플릿',was:'조립 19 → 20 · 145k',s1:18,s2:20,tok:'120k',ded:[3,6],
+ imgs:['MainForm','ConfirmStackDialog'],
+ req:'파우치 셀 12장을 스캔해 적층하고, 첫 셀을 기준으로 전압 ±5 mV·저항 ±0.05 mΩ를 매칭. 셀 자체 범위 밖이나 중복이면 거부, 거부 셀을 빼야 다음 스캔. dialog: 적층 확정(12장 모두 OK여야). 이번에는 "가장 가까운 템플릿에서 시작"을 넣음.',
+ r1:['판정판 "8번 셀 거부 / 내부저항 편차 +0.08 mΩ (허용 ±0.05) · 셀을 빼고 다시 스캔"','스캔, [거부 셀 빼기], Primary [적층 확정]','지그 도식(Label 12), 편차 막대(<code>ApcBar</code> 12), 12행 표가 3단','템플릿 <code>JudgeView</code> 구조. 경계 +5.0 mV·+0.05 mΩ는 OK'],
+ dedText:'3번: 7/12에 거부 셀이 남았는데 화면 [적층 확정]이 켜져 있음(dialog에서만 막음). 6번: 빈 자리 9~12 막대에 허용 띠·기준선이 그려져 값처럼 보임. 직전 조립 시연과 같은 문제가 또 나옴.',
+ qa:[['화면 버튼도 막기','막고 이유를 옆에',1],['거부 사유 여러 개','현행(하나)'],['적층 n/12는 OK만','현행'],['1번 거부 시 기준 없음','맞음'],['최대 편차 저항 포함','현행(전압만)'],['Primary 확정 vs 거부 셀 빼기','현행(확정)'],['편차 두 열','현행'],['이력 없는 셀 처리','현행(막음)'],['(추가) 빈 자리 막대','막대 없이 번호만',1]],
+ r2:'<code>ModuleStack.ConfirmBlockReason()</code> 한 곳에서 이유를 만들어 화면 버튼을 끄고 "적층 7/12 · 거부 셀 빼기 필요"를 표시. 빈 자리 막대는 숨김. 막대가 −10부터 채워지는 것은 그대로.'},
+{k:'T2',name:'레토르트 살균 배치 기록·출고 판정',proj:'RetortBatchRecorder',kind:'템플릿',was:'요구사항서 19 → 20 · 215k',s1:19,s2:20,tok:'163k',ded:[6],
+ imgs:['MainForm','QaJudgeDialog','BatchHistoryForm'],
+ req:'직전 요구사항서 내용을 화면 요청과 도메인 정보로 줄임: 살균기 4대, 카트 1~4·같은 조건·90분, 조건 3종, F0 식, 자동 보류 3조건·주의, 알람 3종, QA 판정(자동 보류는 출고 불가, 주의는 비고 필수), 조회 13열. "가장 가까운 템플릿에서 시작".',
+ r1:['판정판 "3호기 알람 / 냉각 압력 저하 0.82 kgf/cm² (하한 1.00)"','투입 줄(호기·카트 스캔·[카트 비우기]·Primary [배치 시작]과 이유) + 투입 카트 띠','왼쪽: 호기 표·이벤트. 오른쪽: 카드 5, F0 막대, PV2·F0 추이','샘플은 F0 식으로 1초씩 누적. 경계 90분 정확히 통과, 60초 보류, F0 = 최소는 주의'],
+ dedText:'F0 누적 추이 세로축이 −5부터 시작(F0는 음수 없음).',
+ note:'F0 비교를 표시 소수(0.1)로 반올림함. 직전 요구사항서 시연(R2)과 같은 선택이고, 이번에도 에이전트가 질문 2로 스스로 올림.',
+ qa:[['편차 1~59초 주의','현행'],['F0 반올림 vs 원값','원값 비교, 사유는 둘째 자리',1],['압력 1.00 정상·냉각만','맞음'],['이상 정지 복귀','현행(보류 유지)'],['자동 보류 시 출고 항목','현행(저장에서 막음)'],['투입 카트 띠 합치기','현행'],['호기 표 vs 타일','현행(표)'],['데이터 모양','현행'],['(추가) F0 축 0부터','고침',1]],
+ r2:'<code>Round1</code> 제거, "주의 · F0 5.32 분 (목표 6.0)". F0 축은 0, 5, 10, 15가 됐지만 앞부분 데이터를 잘라 우회(<code>TrimLeadingZero</code>)해서 x축이 PV 2 추이와 다름.'},
+{k:'C1',name:'PCB 동도금 Lot 투입·도금 시간 관리',proj:'PlatingLotTracker',kind:'조립',was:'요구사항서 20 → 20 · 202k',s1:19,s2:20,tok:'162k',ded:[2],
+ imgs:['MainForm','ForceStopDialog','ResultLookupForm'],
+ req:'직전 요구사항서 내용을 화면 요청과 도메인 정보로 줄이고 "템플릿을 복사하지 않고 기존 컨트롤 조합": 도금조 8개, 랙 1개에 Lot 3·24장·같은 사양, 조건 4종(C35는 7·8조), SV = ASD × 면적, 정격 1,000 A, 알람 3종, 강제 종료(반장), 실적 조회 14열.',
+ r1:['판정판 "3조 전류 이탈 / 전류 652 A · SV 700 A"','왼쪽 8조 표(행 선택), 오른쪽 "Lot 투입" 그룹(스캔·확인 표·미리보기·Primary)','SAP 미전송 알림 줄, 선택 조 상세(카드 4·띠·Lot 표·[강제 종료]), 알람 이력','투입 불가 9사유 우선순위 한 곳. 경계 5.0 %·22.0/28.0 ℃·1,000 A·24장 통과'],
+ dedText:'2번: Primary [투입 확인]이 판정판 바로 아래가 아니라 오른쪽 그룹 맨 아래(화면 중간)에 있음.',
+ note:'직전 요구사항서 시연에서는 반장 구분, 7·8조 정격, 작업자 사원증을 질문했는데, 이번 프롬프트에는 해당 문장이 없어 질문도 나오지 않음.',
+ qa:[['인출 신호·[인출 확인]','버튼 추가, 확인 창 없이',1],['대기 조 온도 판정','현행'],['투입 불가 사유 하나','현행'],['투입 확인 창','현행(없음)'],['시작 시 선택 조','현행(가장 나쁜 조)'],['투입 줄을 판정판 아래로','옮김',1],['미전송 목록·재전송','현행'],['샘플 형식','현행']],
+ r2:'투입 줄(조·랙·Lot·[입력 지우기]·Primary·이유)을 판정판 바로 아래 한 줄로 옮기고, 오른쪽은 "투입 Lot 확인"(미리보기·표)만 남김. <code>ConfirmRackOut</code>와 [인출 확인](인출 대기일 때만 켜짐, 이유 글).'}
+];
+const F=[
+ ['ApcBar 빈 값·양방향 막대','빈 자리 막대에 허용 띠·기준선이 그려져 값처럼 보임(T1). 0 기준 양방향 막대가 없어 −10부터 채움. NaN이면 글자 자리가 사라짐.','2회: 1130-new C2와 같은 문제'],
+ ['주 버튼이 두 개일 때','[불량 등록] vs [실적 마감](R2), [거부 셀 빼기] vs [적층 확정](T1), 표 → 투입 흐름에서 Primary 자리(C1). "판정판 바로 아래 Primary 하나"를 고를 기준이 없음.','이전: 1130-new 판정판 대상 고민과 같은 계열'],
+ ['막는 곳: 화면 버튼 vs dialog','확정 조건을 dialog에서만 막고 화면 버튼은 켜 둠(T1). 지침에 "열기 전에 막는다"는 문장이 없음.',''],
+ ['한 스캔 칸 여러 바코드 · Accepts 겹침','한 칸에 지시·슬롯·릴·사원증(R1), 카트 1~4칸(T2), Lot 1~3칸(C1). 세 시연이 모두 칸 하나에 표로 쌓는 방식으로 직접 결정.','3회'],
+ ['판정 원값 vs 표시 반올림','F0를 0.1로 반올림해 비교(T2). 이번에도 질의응답으로 원값 비교로 바꿈. 지침 한 줄 후보.','2회: 1130-new R2'],
+ ['ApcTrendChart 축 최솟값','F0 축이 −5부터 시작. 속성이 없어 데이터를 잘라 우회했고 옆 차트와 시간축이 어긋남(T2).','라이브러리 후보'],
+ ['render가 카드 단위 잘림을 못 잡음','dialog 카드 "블리스터"가 잘렸는데 점검 0건(R2). 판정판 말줄임만 잡음.','lint 후보'],
+ ['같은 Warn 색 겹침','"확인 중"과 "잔량 경고"(R1), 판정판과 속도 알림 줄(R2)이 모두 노랑.','이전: 1130-new C1 Warn 색 충돌']
+];
+const B=document.getElementById('board');
+const N=[1,2,3,4,5,6,7,8,9,10];
+B.innerHTML='<table><thead><tr><th style="text-align:left">시연</th>'+N.map(n=>'<th>'+n+'</th>').join('')+'<th>1차 → 최종</th><th>토큰</th></tr></thead><tbody>'+
+ D.map(d=>'<tr><td class="name">'+d.k+' '+d.name+'<small>'+d.kind+'</small></td>'+N.map(n=>d.ded.includes(n)?'<td><span class="c f" title="1차 △, 최종 해소">△</span></td>':'<td><span class="c">✓</span></td>').join('')+'<td class="num sc">'+d.s1+'<i>→</i>'+d.s2+'</td><td class="num" style="font-size:15px">'+d.tok+'</td></tr>').join('')+'</tbody></table>';
+document.getElementById('pair').innerHTML='<table><thead><tr><th style="text-align:left">주제</th><th>직전 방식 · 점수 · 토큰</th><th>이번 방식</th><th>이번 점수</th><th>이번 토큰</th></tr></thead><tbody>'+
+ D.map(d=>'<tr><td class="name">'+d.name+'</td><td class="was">'+d.was+'</td><td><span class="k">'+d.k+'</span>'+d.kind+'</td><td class="num">'+d.s1+' → '+d.s2+'</td><td class="num">'+d.tok+'</td></tr>').join('')+
+ '<tr><td class="name">합</td><td class="was">98 → 100 · 848k</td><td></td><td class="num">95 → 100</td><td class="num">689k</td></tr></tbody></table>';
+const box=document.getElementById('demos');
+box.innerHTML=D.map(d=>{
+ const q=d.qa.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x[0]+'</td><td'+(x[2]?' class="ch"':'')+'>'+x[1]+'</td></tr>').join('');
+ return '<section class="band demo" id="'+d.k.toLowerCase()+'"><div class="wrap">'+
+ '<div class="dh"><span class="tag">'+d.k+' · '+d.kind+'</span><h2>'+d.name+' <span class="meta" style="font-weight:400;font-size:15px">'+d.proj+' · 직전 '+d.was+'</span></h2><span class="num">'+d.s1+' → '+d.s2+'</span></div>'+
+ '<div class="grid"><div>'+
+ '<div class="seg" role="group" aria-label="결과 단계"><button type="button" data-k="'+d.k+'" data-s="1" aria-pressed="false">1차 결과</button><button type="button" data-k="'+d.k+'" data-s="2" aria-pressed="true">최종 결과</button></div>'+
+ '<div id="pics-'+d.k+'"></div></div>'+
+ '<div><div class="req">'+d.req+'</div>'+
+ '<h3>1차 결과</h3><ul>'+d.r1.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
+ (d.dedText?'<p style="margin-top:10px"><span class="ded">감점 '+d.ded.join('·')+'번</span> '+d.dedText+'</p>':'')+
+ (d.note?'<p class="note" style="margin-top:8px">'+d.note+'</p>':'')+
+ '<h3>에이전트 질문 → 메인 세션 답</h3><table class="qa"><tbody>'+q+'</tbody></table>'+
+ '<p class="note" style="margin-top:6px">빨강 = 바꾸라고 답한 것</p>'+
+ '<h3>최종</h3><p style="font-size:15px">'+d.r2+'</p>'+
+ '</div></div></div></section>';
+}).join('');
+function pics(k,s){
+ const d=D.find(x=>x.k===k),n=d.imgs,lab=s==1?'1차':'최종';
+ document.getElementById('pics-'+k).innerHTML='<figure><img loading="lazy" src="img/'+k+'-'+s+'-'+n[0]+'.png" alt="'+d.name+' '+lab+' 메인 화면"><figcaption>'+lab+' · '+n[0]+'</figcaption></figure>'+
+  '<div class="thumbs">'+n.slice(1).map(f=>'<figure><img loading="lazy" src="img/'+k+'-'+s+'-'+f+'.png" alt="'+lab+' '+f+'"><figcaption>'+lab+' · '+f+'</figcaption></figure>').join('')+'</div>';
+ document.querySelectorAll('button[data-k="'+k+'"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s==s)));
+}
+D.forEach(d=>pics(d.k,2));
+box.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)pics(b.dataset.k,+b.dataset.s)});
+document.getElementById('find').innerHTML=F.map(f=>'<div><b>'+f[0]+'</b><p>'+f[1]+'</p>'+(f[2]?'<small>'+f[2]+'</small>':'')+'</div>').join('');
+}
+</script>
