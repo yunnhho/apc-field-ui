@@ -1,0 +1,20 @@
+# 20점 결과물 모음
+
+시연 채점(10항목 × 2점)에서 최종 20점이 나온 결과물만 따로 모았다(2026-11-30 기준). 원래 시연 폴더를 정리해도 남도록 복사본으로 둔다.
+폴더마다 `PROMPT.md`(요청 원문) · `REPORT.md`(에이전트 보고·채점) · `out/`(render PNG) · `project/`(소스, bin·obj 제외)가 있다.
+
+| 폴더 | 화면 | 종류 | 모델 · APC.UI | 1차 → 최종 | 원본 |
+|---|---|---|---|---|---|
+| `1126-ab-R5-finaltest-opus` | 반도체 Final Test 수율·Bin 모니터링 | 템플릿 | Opus · 1.26.0.0 | 20 | `model-ab-1125/R5` |
+| `1127-r5-M2-torque` | 실린더 헤드 커버 체결 순서 | 조합(도식) | Sonnet · 1.31.0.0 | 20 | `demo-1127-r5/M2-torque` |
+| `1127-r5-M3-tank` | 배합 탱크 공정 흐름 | 조합(도식) | Sonnet · 1.31.0.0 | 20 | `demo-1127-r5/M3-tank` |
+| `1127-f-T2-inspect` | 브레이크 디스크 최종 치수 검사 | 템플릿 | Sonnet · 1.31.0.0 | 20 → 20 | `demo-1127-f/T2-inspect` |
+| `1127-f-C1-linebalance` | 조립 라인 밸런스·작업자 배치 | 조합(막대) | Sonnet · 1.31.0.0 | 20 → 20 | `demo-1127-f/C1-linebalance` |
+| `1127-f2-C2-weighing` | 고무 배합 원료 계량 | 조합 | Sonnet · 1.32.0.0 | 18 → 20 | `demo-1127-f2/C2-weighing` |
+| `1130-Y1-finaltest` | 반도체 Final Test 수율·Bin 모니터링 | 템플릿 | Sonnet · 1.32.0.0 | 20 → 20 | `demo-1130-low/Y1-finaltest` |
+| `1130-C2-weighing` | 고무 배합 원료 계량 | 조합 | Sonnet · 1.32.0.0 | 19 → 20 | `demo-1130-low/C2-weighing` |
+| `1130-D1-paintbooth` | 범퍼 도장 부스 환경 모니터링 | 템플릿 | Sonnet · 1.32.0.0 | 20 → 20 | `demo-1130-low/D1-paintbooth` |
+
+- 최종 20은 질의응답(2단계)으로 고친 뒤 점수다. `out/`·`project/`는 최종 상태.
+- 1.31 이하 결과물은 그 뒤 바뀐 것(1.32 기능명 줄 삭제, `ApcBar` 등)이 반영되지 않았다. 지금 라이브러리 기준 예시로는 1.32 결과물을 먼저 본다.
+- 정리로 지운 예전 폴더(`demo-1126-q2` D1 20점 등)는 git 기록에만 있다.
