@@ -1,10 +1,6 @@
 # Troubleshooting
 
-Contents: heredoc · theme load · MSBuild missing · render failure · locked files
-
-## `.cs` files partly or not created
-- Cause: writing Korean source through a Bash heredoc breaks quote parsing.
-- Fix: do not trust the leftovers; rewrite every `.cs` with the Write tool, one file each. Use Edit for partial changes.
+Contents: theme load · MSBuild missing · render failure · locked files
 
 ## App dies right at startup (`--into-existing` project)
 - Cause: `Main` does not load the theme. Render loads the theme itself, so it cannot catch this.

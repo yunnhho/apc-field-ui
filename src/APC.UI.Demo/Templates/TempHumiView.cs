@@ -7,7 +7,7 @@ using APC.UI.Theming;
 namespace APC.UI.Demo.Templates
 {
     /// <summary>
-    /// references/TempHumi.png 재구성: 상단 연결 정보 + 페이지 이동, 센서 카드 격자.
+    /// references/TempHumi.png 재구성: 판정판(가장 나쁜 센서) → 연결 정보 + 페이지 이동 → 센서 카드 격자.
     /// 원본의 빨강(온도)/파랑(습도) 값 색은 상태색과 겹쳐서 쓰지 않는다 — 상태는 카드 램프·테두리(ApcValueCard.Status).
     /// </summary>
     internal sealed class TempHumiView : ApcTemplateView
@@ -19,7 +19,7 @@ namespace APC.UI.Demo.Templates
             new object[] { "LineA SensorNM1", 23.4, 41.0, StatusKind.Run, "11:20:10 수신" },
             new object[] { "LineA SensorNM2", 24.1, 39.5, StatusKind.Run, "11:20:10 수신" },
             new object[] { "LineB SensorNM0", 29.8, 58.2, StatusKind.Warn, "온도 상한 근접 (기준 30.0℃)" },
-            new object[] { "LineB SensorNM1", 33.6, 61.0, StatusKind.Alarm, "온도 상한 초과 (기준 30.0℃)" },
+            new object[] { "LineB SensorNM1", 33.6, 61.0, StatusKind.Alarm, "11:20:10 수신" },   // 사유는 판정판에
             new object[] { "LineB SensorNM2", null, null, StatusKind.Stop, "연결 끊김 · 10:58:02 마지막 수신" },
         };
 
@@ -42,12 +42,16 @@ namespace APC.UI.Demo.Templates
             infoBar.Controls.Add(info);
             infoBar.Controls.Add(paging);
 
+            // 전체 판정 = 가장 나쁜 센서. 사유 문장은 판정판 한 곳에만(카드는 색으로 따라감)
+            var judge = new ApcJudgePanel { Dock = DockStyle.Fill, Status = StatusKind.Alarm, Text = "LineB SensorNM1 알람", SubText = "온도 상한 초과 33.6 ℃ (상한 30.0)" };
+
             var cards = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.Transparent };
             foreach (var s in Sensors)
                 cards.Controls.Add(SensorCard((string)s[0], s[1] as double?, s[2] as double?, (StatusKind)s[3], (string)s[4]));
 
             Body.Controls.Add(cards);
             Body.Controls.Add(infoBar);
+            Body.Controls.Add(Columns(S(160), new Control[] { judge }));
         }
 
         private static Label Info(string text)
