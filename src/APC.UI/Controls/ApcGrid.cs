@@ -182,11 +182,15 @@ namespace APC.UI.Controls
         private static void DrawSortArrow(Graphics g, Rectangle cell, SortOrder order)
         {
             if (order == SortOrder.None) return;
-            int w = Math.Max(6, ApcTheme.Px(8)), h = w / 2, x = cell.X + (cell.Width - 1) / 2, y = cell.Y + Math.Max(2, ApcTheme.Px(3));
-            var pts = order == SortOrder.Ascending
-                ? new[] { new Point(x - w / 2, y + h), new Point(x + w / 2, y + h), new Point(x, y) }
-                : new[] { new Point(x - w / 2, y), new Point(x + w / 2, y), new Point(x, y + h) };
-            using (var b = new SolidBrush(ApcTheme.C(ApcTheme.Current.Colors.Text))) g.FillPolygon(b, pts);
+            int w = Math.Max(6, ApcTheme.Px(8)), h = w / 2, x = cell.X + (cell.Width - 1) / 2, y = cell.Y + Math.Max(2, ApcTheme.Px(2));
+            // FillPolygon은 아래·오른쪽 끝 줄을 빼고 칠해 ▲와 ▼ 크기가 1px 달라진다 → 1px 가로줄을 쌓아 같은 모양을 뒤집는다.
+            using (var b = new SolidBrush(ApcTheme.C(ApcTheme.Current.Colors.Text)))
+                for (int i = 0; i < h; i++)
+                {
+                    int half = w / 2 - i;
+                    int row = order == SortOrder.Ascending ? y + h - 1 - i : y + i;
+                    g.FillRectangle(b, x - half, row, half * 2 + 1, 1);
+                }
         }
 
         protected override void OnPaint(PaintEventArgs e)
