@@ -273,6 +273,9 @@
             (widths the user dragged are kept because they live in FillWeight).
             </summary>
         </member>
+        <member name="M:APC.UI.Controls.ApcGrid.DrawSortArrow(System.Drawing.Graphics,System.Drawing.Rectangle,System.Windows.Forms.SortOrder)">
+            <summary>Small sort triangle centered under the caption, just above the bottom ink line. Takes no width, so the caption keeps the full cell.</summary>
+        </member>
         <member name="M:APC.UI.Controls.ApcGrid.DrawHeaderText(System.Drawing.Graphics,System.Drawing.Rectangle,System.String,System.Drawing.Font)">
             <summary>
             Header text exactly centered in the cell. Default painting shifts it 1–2px left by the sort-arrow slot and inner padding.

@@ -171,12 +171,33 @@ namespace APC.UI.Controls
             // 표 머리 아래 2px 먹색 선(Steel + Ink): 머리와 본문을 분명히 가른다.
             using (var ink = new SolidBrush(ApcTheme.C(c.Text)))
                 e.Graphics.FillRectangle(ink, e.CellBounds.Left, e.CellBounds.Bottom - InkLine, e.CellBounds.Width, InkLine);
+            // 기본 그리기는 정렬하면 글자 오른쪽에 화살표 자리를 비워 긴 열 이름이 줄 바뀐다 → 글자는 늘 가운데, 화살표는 글자 아래 가운데에 작게.
             var col = e.ColumnIndex >= 0 ? Columns[e.ColumnIndex] : null;
-            if (col == null || col.HeaderCell.SortGlyphDirection != SortOrder.None)
-                e.Paint(e.CellBounds, DataGridViewPaintParts.ContentForeground);   // 정렬 화살표는 기본 그리기에 맡김
-            else
-                DrawHeaderText(e.Graphics, text, Convert.ToString(e.FormattedValue), e.CellStyle.Font);
+            var order = col == null ? SortOrder.None : col.HeaderCell.SortGlyphDirection;
+            // 정렬한 열만 글자를 화살표 높이만큼 올려 글자와 화살표가 겹치지 않게 한다(폭은 그대로).
+            var caption = order == SortOrder.None ? text : new Rectangle(text.X, text.Y, text.Width, text.Height - ArrowRoom);
+            DrawHeaderText(e.Graphics, caption, Convert.ToString(e.FormattedValue), e.CellStyle.Font);
+            DrawSortArrow(e.Graphics, text, order);
             e.Handled = true;
+        }
+
+        private static int ArrowWidth { get { return Math.Max(6, ApcTheme.Px(8)); } }
+        private static int ArrowGap { get { return Math.Max(1, ApcTheme.Px(2)); } }
+        private static int ArrowRoom { get { return ArrowWidth / 2 + ArrowGap * 2; } }
+
+        /// <summary>Small sort triangle centered under the caption, just above the bottom ink line. Takes no width, so the caption keeps the full cell.</summary>
+        private static void DrawSortArrow(Graphics g, Rectangle cell, SortOrder order)
+        {
+            if (order == SortOrder.None) return;
+            int w = ArrowWidth, h = w / 2, x = cell.X + (cell.Width - 1) / 2, y = cell.Bottom - InkLine - ArrowGap - h;
+            // FillPolygon은 아래·오른쪽 끝 줄을 빼고 칠해 ▲와 ▼ 크기가 1px 달라진다 → 1px 가로줄을 쌓아 같은 모양을 뒤집는다.
+            using (var b = new SolidBrush(ApcTheme.C(ApcTheme.Current.Colors.Text)))
+                for (int i = 0; i < h; i++)
+                {
+                    int half = w / 2 - i;
+                    int row = order == SortOrder.Ascending ? y + h - 1 - i : y + i;
+                    g.FillRectangle(b, x - half, row, half * 2 + 1, 1);
+                }
         }
 
         protected override void OnPaint(PaintEventArgs e)

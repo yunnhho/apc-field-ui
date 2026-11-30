@@ -182,6 +182,7 @@ namespace APC.UI.Tools
                     view.Dock = DockStyle.Fill;
                     host.Controls.Add(view);
                 }
+                host.WindowState = FormWindowState.Normal;   // 전체 화면으로 여는 창도 요청 크기(1920×1080)로 그린다
                 host.ShowInTaskbar = false;
                 host.StartPosition = FormStartPosition.Manual;
                 host.Location = new Point(-32000, -32000);
