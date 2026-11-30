@@ -6,12 +6,12 @@ using APC.UI.Theming;
 namespace APC.UI.Demo.Templates
 {
     /// <summary>
-    /// 라인 전체 모니터링: 설비 타일 한 줄(누르면 상세 dialog) → 현재값 카드 한 줄 → 최근 알람 이력.
+    /// 라인 전체 모니터링: 판정판(라인 전체의 가장 나쁜 설비, 타일 선택과 무관) → 설비 타일 한 줄(누르면 상세 dialog) → 현재값 카드 한 줄 → 최근 알람 이력.
     /// 카드·타일은 TableLayoutPanel 퍼센트 열로 같은 폭.
     /// </summary>
     internal sealed class EquipmentView : ApcTemplateView
     {
-        private const int SampleHistoryRows = 22;
+        private const int SampleHistoryRows = 16;
 
         // 설비명, 상태(타일은 램프 + 이름만, 사유는 값 카드·알람 이력에)
         private static readonly object[][] Machines =
@@ -30,12 +30,14 @@ namespace APC.UI.Demo.Templates
             new object[] { "하도 부스 온도", "24.5", "℃", StatusKind.Run, "설정 25.0" },
             new object[] { "상도 부스 습도", "68.0", "%RH", StatusKind.Warn, "설정 60.0 · 상한 70.0" },
             new object[] { "건조로1 온도", "142.0", "℃", StatusKind.Run, "설정 140.0" },
-            new object[] { "건조로2 온도", "168.0", "℃", StatusKind.Alarm, "설정 160.0 · 상한 165.0" },
+            new object[] { "건조로2 온도", "168.0", "℃", StatusKind.Alarm, "설정 160.0" },   // 상한 문장은 판정판이 말한다
             new object[] { "컨베이어 속도", "1.8", "m/min", StatusKind.Run, "설정 1.8" },
         };
 
         public EquipmentView() : base("도장 라인 모니터링")
         {
+            // 라인 전체 판정 = 가장 나쁜 설비(건조로2 알람). 사유 문장은 여기 한 곳에만
+            var judge = new ApcJudgePanel { Dock = DockStyle.Fill, Status = StatusKind.Alarm, Text = "건조로2 알람", SubText = "온도 상한 초과 168.0 ℃ (상한 165.0)" };
 
             var tiles = new Control[Machines.Length];
             for (int i = 0; i < Machines.Length; i++)
@@ -84,6 +86,7 @@ namespace APC.UI.Demo.Templates
             Body.Controls.Add(Titled("최근 알람 이력", grid));
             Body.Controls.Add(Columns(S(120), cards));
             Body.Controls.Add(Columns(S(90), tiles));
+            Body.Controls.Add(Columns(S(160), new Control[] { judge }));
         }
 
         private void OpenDetail()

@@ -153,7 +153,7 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
 **Status colors** (process state → `StatusKind`)
 - Step tables (OCAP, approval flow) and every per-item sequence marker (step tiles, next cell to fill, next bolt, next row): done = `Run`, the current/next item = `Warn`, not started = `Stop`; the word column or cell text says which ("완료", "확인 중", "다음", "대기"). `Info` is never a "current" color. The judge panel speaks for the whole screen: normal progress ("3층 · 6번 칸") = `Run`.
 - 대기·정지·통신 끊김 = `Stop` / running, in progress, normal finish (PASS·OK) = `Run` / near limit, needs check = `Warn` / NG·FAIL, equipment errors that stop work = `Alarm` / records like setting change or shift change = `Info`
-- Tile and table row = the worse of process state and value verdict. Row text "공정 상태 · 사유" (e.g. "시험중 · 저항 한계 근접"); tiles use color only. Several reasons → the worst one (tie: first in screen order).
+- Tile and table row = the worse of process state and value verdict. Row text "공정 상태 · 사유" (e.g. "시험중 · 저항 한계 근접"); tiles carry no reason text (state word only, see "Tiles show the name only" above). Several reasons → the worst one (tie: first in screen order).
 - Card `Status` = verdict of that card's value only:
   - Values without a spec (progress, counts): `Run` while updating, `Stop` when stopped — never paint a progress card red for an equipment error. A daily NG count > 0 keeps `Status = Run` and sets only `ValueStatus = Alarm` (red number, no red border).
   - Readings of a stopped/waiting unit are not judged — card/cell `Stop`, tile/row follow the process state (a cooled unit below its lower limit is not an alarm). Values of a normally finished unit are `Run`.
