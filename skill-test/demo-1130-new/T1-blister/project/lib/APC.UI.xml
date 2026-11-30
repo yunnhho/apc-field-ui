@@ -274,7 +274,7 @@
             </summary>
         </member>
         <member name="M:APC.UI.Controls.ApcGrid.DrawSortArrow(System.Drawing.Graphics,System.Drawing.Rectangle,System.Windows.Forms.SortOrder)">
-            <summary>Small sort triangle at the top center of the header cell. Takes no width, so the caption keeps the full cell.</summary>
+            <summary>Small sort triangle centered under the caption, just above the bottom ink line. Takes no width, so the caption keeps the full cell.</summary>
         </member>
         <member name="M:APC.UI.Controls.ApcGrid.DrawHeaderText(System.Drawing.Graphics,System.Drawing.Rectangle,System.String,System.Drawing.Font)">
             <summary>
