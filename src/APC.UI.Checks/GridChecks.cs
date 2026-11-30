@@ -26,6 +26,10 @@ namespace APC.UI.Checks
                 used = 0;
                 foreach (DataGridViewRow row in g.Rows) used += row.Height;
                 Check(body - used < g.Rows.Count && used <= body, "fill rows: re-split after a row is added (" + used + "/" + body + ")");
+                // 짧은 표(6행)를 큰 칸에: 행이 기본 높이의 MaxFillRowFactor배에서 멈춘다(1127-F C2 80 px 행)
+                while (g.Rows.Count > 3) g.Rows.RemoveAt(g.Rows.Count - 1);
+                g.Height = ApcGrid.HeightForRows(20);
+                Check(g.Rows[0].Height == ApcTheme.MinHeight * ApcGrid.MaxFillRowFactor, "fill rows: capped at " + ApcGrid.MaxFillRowFactor + "x the default row height (" + g.Rows[0].Height + ")");
             }
             using (var plain = new ApcGrid { Size = new Size(300, ApcGrid.HeightForRows(10)) })
             {

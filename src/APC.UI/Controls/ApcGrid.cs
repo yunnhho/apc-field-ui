@@ -98,8 +98,12 @@ namespace APC.UI.Controls
 
         private bool _fillRows;
 
+        /// <summary>FillRows row height limit, as a multiple of the default row height. Taller rows read as empty boxes (5–6 row tables beside a Fill cell).</summary>
+        public const int MaxFillRowFactor = 2;
+
         /// <summary>
-        /// true for a fixed-row-count table (10 tightening points, 5 floors) filling a Fill cell: the rows share the table height (never lower than the default row height).
+        /// true for a fixed-row-count table (10 tightening points, 8 steps) filling a Fill cell: the rows share the table height
+        /// (never lower than the default row height, never higher than MaxFillRowFactor × it — a short table leaves the rest empty below its last row).
         /// Tables whose rows grow, such as history and lists, keep false (fill them with sample rows).
         /// </summary>
         [System.ComponentModel.DefaultValue(false)]
@@ -114,7 +118,7 @@ namespace APC.UI.Controls
             if (!_fillRows || Rows.Count == 0) return;
             int border = BorderStyle == BorderStyle.FixedSingle ? 2 : BorderStyle == BorderStyle.Fixed3D ? 4 : 0;
             int body = ClientSize.Height - border - (ColumnHeadersVisible ? ColumnHeadersHeight : 0);
-            int h = Math.Max(RowTemplate.Height, body / Rows.Count);
+            int h = Math.Max(RowTemplate.Height, Math.Min(RowTemplate.Height * MaxFillRowFactor, body / Rows.Count));
             foreach (DataGridViewRow row in Rows) if (row.Height != h) row.Height = h;
         }
 

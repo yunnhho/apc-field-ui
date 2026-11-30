@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using System;
 using APC.UI.Controls;
 using APC.UI.Drawing;
 using APC.UI.Theming;
@@ -7,9 +8,52 @@ namespace APC.UI.Checks
 {
     internal static partial class Program
     {
+        /// <summary>막대: 눈금 비율·양끝 멈춤, 가로는 왼쪽부터·세로는 아래부터 채움, 값 없음 = 채움 없음, 채움은 굵기 가운데 절반.</summary>
+        private static void CheckBar()
+        {
+            using (var bar = new ApcBar { Minimum = 3.8, Maximum = 4.2, Size = new Size(400, 40) })
+            {
+                Check(Math.Abs(bar.Fraction(4.0) - 0.5) < 1e-9 && bar.Fraction(5) == 1 && bar.Fraction(1) == 0, "bar: fraction on the scale, clamped at the ends");
+                Check(bar.FillBounds().IsEmpty, "bar: NaN value draws no fill");
+                bar.Value = 4.0;
+                var f = bar.FillBounds();
+                Check(f.Left == 0 && f.Width == 200 && f.Top == 10 && f.Height == 20, "bar: horizontal fill from the left, middle half of the thickness (" + f + ")");
+                bar.Maximum = bar.Minimum;
+                Check(bar.FillBounds().IsEmpty, "bar: invalid scale draws no fill");
+            }
+            // 좁은 허용 띠(0 ~ 4.06 kg 눈금에 3.98 ~ 4.02 = 1 %): 띠를 MinBandShare로 넓히고 바깥 구간을 줄인다(1127-F·F2 C2)
+            using (var bar = new ApcBar { Maximum = 4.06, BandLow = 3.98, BandHigh = 4.02, Size = new Size(1000, 40) })
+            {
+                double lo = bar.Fraction(3.98), hi = bar.Fraction(4.02);
+                Check(Math.Abs(hi - lo - ApcBar.MinBandShare) < 1e-9, "bar: narrow band widened to " + ApcBar.MinBandShare + " of the bar (" + (hi - lo) + ")");
+                Check(bar.Fraction(0) == 0 && bar.Fraction(4.06) == 1, "bar: scale ends stay at the bar ends");
+                Check(bar.Fraction(3.5) < lo && lo < bar.Fraction(4.0) && bar.Fraction(4.0) < hi && hi < bar.Fraction(4.05), "bar: order kept below, inside and above the band");
+                Check(Math.Abs(bar.Fraction(4.0) - (lo + hi) / 2) < 1e-9, "bar: target in the middle of the band stays in the middle");
+                bar.BandLow = 1; bar.BandHigh = 3;
+                Check(Math.Abs(bar.Fraction(2) - 2 / 4.06) < 1e-9, "bar: wide band keeps a linear scale");
+            }
+            using (var bar = new ApcBar { Vertical = true, Maximum = 80, Value = 20, Size = new Size(40, 400) })
+            {
+                var f = bar.FillBounds();
+                Check(f.Bottom == 400 && f.Height == 100, "bar: vertical fill grows from the bottom (" + f + ")");
+                bar.Text = "63.6";
+                Check(bar.Track().Top > 0 && bar.FillBounds().Bottom == 400, "bar: value text room is taken at the far end");
+            }
+        }
+
+        /// <summary>판정판 안내 줄: 판정판이 크면 안내 글자도 커진다(1127-F T1 190 px에 본문 글자).</summary>
+        private static void CheckJudgeSubText()
+        {
+            Check(ApcJudgePanel.SubTextHeight(ApcTheme.Px(220)) > ApcTheme.Px(220) / 6, "judge: guidance line grows with the panel");
+            Check(ApcJudgePanel.SubTextPx(ApcJudgePanel.SubTextHeight(ApcTheme.Px(220)), 16f) > 16f, "judge: tall panel guidance is larger than body text");
+            Check(ApcJudgePanel.SubTextPx(ApcJudgePanel.SubTextHeight(ApcTheme.Px(100)), 16f) == 16f, "judge: small panel guidance stays body size");
+        }
+
         private static void RunDisplayChecks()
         {
             CheckSlots();
+            CheckBar();
+            CheckJudgeSubText();
             double lo, hi, step;
             ApcTrendChart.NiceRange(157.6, 176.4, 5, out lo, out hi, out step);
             Check(lo == 155 && hi == 180 && step == 5, "trend: nice range 155~180 step 5 (was " + lo + "~" + hi + " / " + step + ")");
@@ -158,7 +202,7 @@ namespace APC.UI.Checks
         /// <summary>시각은 메인 창 제목 줄(창 버튼 왼쪽)에, dialog에는 없다. 화면 틀에는 헤더 띠가 없다. 탭은 버튼 모양.</summary>
         private static void CheckTitleClockAndTabs()
         {
-            using (var f = new ApcForm { ClientSize = new Size(1200, 400), TitleText = "t", FunctionText = "f" })
+            using (var f = new ApcForm { ClientSize = new Size(1200, 400), TitleText = "t" })
             {
                 var clock = f.ClockBounds;
                 Check(!clock.IsEmpty && clock.Right < f.MinimizeButtonBounds.Left && clock.Bottom <= f.TitleBarHeight, "title clock: in main title bar, left of window buttons");

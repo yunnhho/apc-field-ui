@@ -36,6 +36,8 @@ namespace APC.UI.Demo.Catalog
             Body.Controls.Add(Row(Caption("이름-값 정보판 (ApcInfoStrip): 헤더 아래 공정·설비·LOT")));
             Body.Controls.Add(chart);
             Body.Controls.Add(Row(Caption("추이 그래프 (ApcTrendChart): 설정값 회색 점선, 상한 빨간 점선")));
+            Body.Controls.Add(Columns(S(200), new Control[] { WeighBars(), CycleBars() }, new[] { 50f, 50f }));
+            Body.Controls.Add(Row(Caption("값 막대 (ApcBar): 허용 띠(경계선은 채움 위)·기준선·끝에 값 — 여러 개는 같은 눈금 + ApcLayout.Slots")));
 
             var judges = Flow();
             judges.Controls.Add(Judge("READY", "시리얼을 스캔하세요", StatusKind.Stop));
@@ -90,6 +92,39 @@ namespace APC.UI.Demo.Catalog
 
             Body.Controls.Add(new ApcNoticeBar { Text = "인터락 E05 우회 중", Detail = "15:52까지 · 생산분은 추가 검사 대상" });
             Body.Controls.Add(Row(Caption("지속 상태 알림 띠 (ApcNoticeBar): 우회·시험 모드 — 판정판과 크기를 다투지 않는다")));
+        }
+
+        // 계량: 허용 3.98 ~ 4.02 — 0부터 잡은 눈금(좁은 띠는 막대가 10 %로 넓힘)·목표 ±5 % 눈금, 범위 안(Run)·투입 중(Stop)
+        private static Control WeighBars()
+        {
+            var panel = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent };
+            var ok = new ApcBar { Dock = DockStyle.Top, Height = S(44), Maximum = 4.06, BandLow = 3.98, BandHigh = 4.02, Value = 4.01, Text = "4.01 kg" };
+            var filling = new ApcBar { Dock = DockStyle.Top, Height = S(44), Minimum = 3.80, Maximum = 4.20, BandLow = 3.98, BandHigh = 4.02, Value = 3.91, Status = StatusKind.Stop, Text = "3.91 kg" };
+            panel.Controls.Add(filling);
+            panel.Controls.Add(new Panel { Dock = DockStyle.Top, Height = S(12), BackColor = Color.Transparent });
+            panel.Controls.Add(ok);
+            return panel;
+        }
+
+        // 공정별 사이클 타임: 같은 눈금(0~70초) + 택트 60초 기준선, Slots로 고른 간격
+        private static Control CycleBars()
+        {
+            var panel = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent };
+            double[] secs = { 52.4, 57.0, 63.6, 41.5 };
+            StatusKind[] kinds = { StatusKind.Run, StatusKind.Warn, StatusKind.Alarm, StatusKind.Run };
+            var bars = new ApcBar[secs.Length];
+            for (int i = 0; i < secs.Length; i++)
+            {
+                bars[i] = new ApcBar { Vertical = true, Maximum = 70, Reference = 60, Value = secs[i], Status = kinds[i], Text = secs[i].ToString("0.0") };
+                panel.Controls.Add(bars[i]);
+            }
+            panel.Resize += (s, e) =>
+            {
+                // Slots의 fill은 가로·세로를 함께 줄인다 → 칸 전체를 받고 폭만 절반으로
+                var slots = ApcLayout.Slots(panel.ClientRectangle, bars.Length, 1, 1.0, false);
+                for (int i = 0; i < bars.Length; i++) bars[i].Bounds = new Rectangle(slots[i].X + slots[i].Width / 4, slots[i].Y, slots[i].Width / 2, slots[i].Height);
+            };
+            return panel;
         }
 
         private static FlowLayoutPanel Flow()

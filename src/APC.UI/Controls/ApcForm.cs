@@ -16,8 +16,7 @@ namespace APC.UI.Controls
     public partial class ApcForm : Form
     {
         private const int BaseTitleHeight = 40;
-        private const int BaseTitleHeightTwoLine = 54;
-        private const int BaseTitleLinePad = 2;
+        private const int BaseTitleLinePad = 8;
         private const int BaseResizeGrip = 6;
         private const int BaseLogoHeight = 28;
         private const int BaseWinButtonW = 46;
@@ -55,21 +54,6 @@ namespace APC.UI.Controls
             set { _titleText = value ?? string.Empty; Text = _titleText; Invalidate(TitleBarRect); }
         }
 
-        private string _functionText = string.Empty;
-
-        /// <summary>
-        /// Function name on the line below the title (e.g. "작업 시작 · LOT 스캔"). Drawn in the brand color.
-        /// Shown only on the main window (ShowLogo); when empty the title is one line at the default height.
-        /// </summary>
-        [DefaultValue("")]
-        public string FunctionText
-        {
-            get { return _functionText; }
-            set { _functionText = value ?? string.Empty; UpdatePadding(); Invalidate(); }
-        }
-
-        private bool TwoLineTitle { get { return _showLogo && _functionText.Length > 0; } }
-
         private bool _resizable = true;
 
         [DefaultValue(true)]
@@ -105,10 +89,10 @@ namespace APC.UI.Controls
         {
             get
             {
-                if (!TwoLineTitle || ApcTheme.Current == null) return (int)Math.Round(BaseTitleHeight * ApcTheme.Scale);
-                // 두 줄 제목: 기본 54px, 고객사 테마 글꼴이 크면 두 줄 높이 + 위아래 여백만큼 늘린다.
-                int lines = TextRenderer.MeasureText("가", TitleFont()).Height + TextRenderer.MeasureText("가", FunctionFont()).Height;
-                return Math.Max((int)Math.Round(BaseTitleHeightTwoLine * ApcTheme.Scale), lines + ApcTheme.Px(BaseTitleLinePad));
+                int h = (int)Math.Round(BaseTitleHeight * ApcTheme.Scale);
+                if (!_showLogo || ApcTheme.Current == null) return h;
+                // 고객사 테마 글꼴이 크면(16pt 등) 제목 한 줄 높이 + 위아래 여백만큼 늘린다.
+                return Math.Max(h, TextRenderer.MeasureText("가", TitleFont()).Height + ApcTheme.Px(BaseTitleLinePad));
             }
         }
 
@@ -248,37 +232,10 @@ namespace APC.UI.Controls
         private const int BaseSeparatorHeight = 28;
         private static readonly Color SeparatorColor = Color.FromArgb(0xC4, 0xCC, 0xD5);
 
-        /// <summary>Main window: logo │ program name (large), and below it a small brand-color line with the function name if set. Left aligned, ellipsized before the buttons.</summary>
+        /// <summary>Main window: logo │ program name, one line, left aligned, ellipsized before the buttons.</summary>
         private void DrawMainTitle(Graphics g, Rectangle area, TextFormatFlags flags)
         {
-            var c = ApcTheme.Current.Colors;
-            var font = TitleFont();
-            if (!TwoLineTitle)
-            {
-                TextClip.Draw(g, this, _titleText, font, area, ApcTheme.C(c.Text), flags);
-                return;
-            }
-            var sub = FunctionFont();
-            int h1 = TextRenderer.MeasureText(g, "가", font).Height;
-            int h2 = TextRenderer.MeasureText(g, "가", sub).Height;
-            int top = area.Top + (area.Height - h1 - h2) / 2;
-            TextClip.Draw(g, this, _titleText, font, new Rectangle(area.Left, top, area.Width, h1), ApcTheme.C(c.Text), flags);
-            TextClip.Draw(g, this, _functionText, sub, new Rectangle(area.Left, top + h1, area.Width, h2), ApcTheme.C(c.Brand), flags);
-        }
-
-        private Font _functionFont;
-
-        /// <summary>Function name font: theme font, bold, 1pt smaller.</summary>
-        private Font FunctionFont()
-        {
-            var b = ApcTheme.GetFont(FontStyle.Bold);
-            float size = Math.Max(1f, b.Size - 1f);
-            if (_functionFont == null || _functionFont.Name != b.Name || _functionFont.Size != size)
-            {
-                if (_functionFont != null) _functionFont.Dispose();
-                _functionFont = new Font(b.FontFamily, size, FontStyle.Bold);
-            }
-            return _functionFont;
+            TextClip.Draw(g, this, _titleText, TitleFont(), area, ApcTheme.C(ApcTheme.Current.Colors.Text), flags);
         }
 
         private Font _titleFont;
@@ -495,7 +452,6 @@ namespace APC.UI.Controls
                 ApcTheme.Changed -= OnThemeChanged;
                 _clock.Dispose();
                 if (_titleFont != null) _titleFont.Dispose();
-                if (_functionFont != null) _functionFont.Dispose();
             }
             base.Dispose(disposing);
         }
