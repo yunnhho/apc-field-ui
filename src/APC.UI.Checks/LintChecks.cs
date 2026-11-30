@@ -100,9 +100,16 @@ namespace APC.UI.Checks
             {
                 var g = new ApcGrid { Width = 300, Height = 250, ReadOnly = true, FillRows = true };
                 g.Columns.Add("a", "A");
-                for (int r = 0; r < 3; r++) g.Rows.Add("x" + r);
+                for (int r = 0; r < 5; r++) g.Rows.Add("x" + r);
                 p.Controls.Add(g);
             }).Any(i => i.Contains("표 아래가 빔")), "lint: fixed-count grid with FillRows is not underfilled");
+            Check(Lint(p =>
+            {
+                var g = new ApcGrid { Width = 300, Height = 260, ReadOnly = true, FillRows = true };
+                g.Columns.Add("a", "A");
+                for (int r = 0; r < 2; r++) g.Rows.Add("x" + r);
+                p.Controls.Add(g);
+            }).Any(i => LayoutLint.IsNote(i) && i.Contains("행 높이 상한")), "lint: short FillRows grid at the row cap gets a move/transpose note");
             Check(Lint(p => p.Controls.Add(new ApcStatusTile { Text = "사출기 3 금형 온도 조절기 (2차)", Status = StatusKind.Warn, Width = 160, Height = 80 }))
                 .Any(i => i.Contains("말줄임")), "lint: ellipsized tile name");
             Check(!Lint(p => p.Controls.Add(new ApcStatusTile { Text = "사출기 3", Width = 160, Height = 80 })).Any(i => i.Contains("말줄임")), "lint: fitting tile text passes");

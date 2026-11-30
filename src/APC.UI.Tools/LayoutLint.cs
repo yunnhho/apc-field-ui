@@ -155,8 +155,12 @@ namespace APC.UI.Tools
             int body = grid.ClientSize.Height - border - (grid.ColumnHeadersVisible ? grid.ColumnHeadersHeight : 0);
             int fits = body / grid.RowTemplate.Height;
             int used = grid.Rows.Cast<DataGridViewRow>().Sum(r => r.Height);   // 행이 높이를 나눠 가진 표(ApcGrid.FillRows)는 비지 않았다
+            var fillRows = grid.GetType().GetProperty("FillRows");
+            bool capped = fillRows != null && (bool)fillRows.GetValue(grid, null);   // FillRows 행이 상한(기본 행 높이 × 2)에 걸림 = 칸에 비해 짧은 표
             if (body - used >= grid.RowTemplate.Height)
-                issues.Add(NotePrefix + path + ": " + UnderfilledNote + "(행 " + grid.RowCount + ", " + fits + "행까지 들어감) — 이력·목록이면 샘플 행을 " + fits + "개로, 설비 수처럼 정해진 목록이면 FillRows = true");
+                issues.Add(NotePrefix + path + ": " + UnderfilledNote + "(행 " + grid.RowCount + ", " + fits + "행까지 들어감) — " + (capped
+                    ? "짧은 고정 목록이라 FillRows 행 높이 상한에 걸림: 표를 Columns() 줄로 올리거나 눕히고, 남는 높이는 옆·아래 칸에"
+                    : "이력·목록이면 샘플 행을 " + fits + "개로, 설비 수처럼 정해진 목록이면 FillRows = true"));
             int repeats = RepeatedRows(grid);
             if (repeats >= MinRepeatedRows)
                 issues.Add(NotePrefix + path + ": 시각·ID만 다르고 나머지가 앞 행과 같은 행 " + repeats + "개(샘플이 되풀이로 보임) — 이력이면 설비·값·문구를 섞는다");

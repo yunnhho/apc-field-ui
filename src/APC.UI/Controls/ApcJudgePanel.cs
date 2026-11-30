@@ -51,16 +51,24 @@ namespace APC.UI.Controls
             using (var pen = new Pen(ControlPaint.Dark(baseColor, 0.1f))) g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
 
             var fore = ForeFor(_status);
-            int subH = _subText.Length > 0 ? Math.Max(S(32), Height / 6) : 0;
+            int subH = _subText.Length > 0 ? SubTextHeight(Height) : 0;
             var main = new Rectangle(0, 0, Width, Height - subH);
             float px = Math.Max(14f, Math.Min(main.Height * 0.6f, Width / Math.Max(2f, Text.Length * 0.75f)));
             using (var big = new Font(ApcTheme.Current.FontFamily, px, FontStyle.Bold, GraphicsUnit.Pixel))
                 TextRenderer.DrawText(g, Text, big, main, fore,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
-            if (subH > 0)
-                TextClip.Draw(g, this, _subText, ApcTheme.GetFont(FontStyle.Bold), new Rectangle(S(8), Height - subH, Width - S(16), subH - S(8)), fore,
+            if (subH == 0) return;
+            var body = ApcTheme.GetFont(FontStyle.Bold);
+            using (var sub = new Font(ApcTheme.Current.FontFamily, SubTextPx(subH, body.SizeInPoints * g.DpiY / 72f), FontStyle.Bold, GraphicsUnit.Pixel))
+                TextClip.Draw(g, this, _subText, sub, new Rectangle(S(8), Height - subH, Width - S(16), subH - S(8)), fore,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
+
+        /// <summary>Height of the guidance line: a quarter of the panel, so a tall panel does not leave the reason in body-size text under a huge word.</summary>
+        internal static int SubTextHeight(int height) { return Math.Max(S(32), height / 4); }
+
+        /// <summary>Guidance font size in px: grows with the line height, never below the body font.</summary>
+        internal static float SubTextPx(int subHeight, float bodyPx) { return Math.Max(bodyPx, subHeight * 0.45f); }
 
         private void OnThemeChanged(object sender, EventArgs e) { Invalidate(); }
 

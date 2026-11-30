@@ -18,17 +18,9 @@ namespace APC.UI.Checks
             }
 
             using (var f = new ApcForm())
-            {
-                int one = f.TitleBarHeight;
-                f.FunctionText = "작업 시작 · LOT 스캔";
-                Check(f.TitleBarHeight > one && f.Padding.Top == f.TitleBarHeight + 1, "form: function text grows title bar");
-                f.FunctionText = null;
-                Check(f.FunctionText == "" && f.TitleBarHeight == one && f.Padding.Top == one + 1, "form: clearing function text restores height");
-                f.ShowLogo = false;
-                f.FunctionText = "x";
-                Check(f.TitleBarHeight == one, "form: dialog ignores function text");
-            }
-            CheckTwoLineTitleFitsLargeFont();
+                Check(f.Padding.Top == f.TitleBarHeight + 1, "form: content padding follows the one-line title bar");
+            Check(typeof(ApcForm).GetProperty("FunctionText") == null, "form: no function-name line under the title (removed 1.32)");
+            CheckTitleFitsLargeFont();
             CheckSettingsButtonDrawnInShownForm();
 
             using (var dlg = ApcDialog.Create("삭제할까요?"))
@@ -90,10 +82,10 @@ namespace APC.UI.Checks
             public ProbeView() : base("probe") { }
             public Control B { get { return Body; } }
         }
-        /// <summary>갤러리처럼 창을 띄운 뒤 화면을 끼워도 타이틀바에 톱니가 그려진다(두 줄 제목 포함).</summary>
+        /// <summary>갤러리처럼 창을 띄운 뒤 화면을 끼워도 타이틀바에 톱니가 그려진다.</summary>
         private static void CheckSettingsButtonDrawnInShownForm()
         {
-            using (var f = new ApcForm { ClientSize = new Size(1200, 500), FunctionText = "컨트롤 · 화면 템플릿" })
+            using (var f = new ApcForm { ClientSize = new Size(1200, 500), TitleText = "컨트롤 · 화면 템플릿" })
             {
                 var host = new Panel { Dock = DockStyle.Fill };
                 f.Controls.Add(host);
@@ -115,8 +107,8 @@ namespace APC.UI.Checks
             }
         }
 
-        /// <summary>고객사 테마 글꼴이 커도(16pt) 두 줄 제목이 타이틀바 안에 들어간다.</summary>
-        private static void CheckTwoLineTitleFitsLargeFont()
+        /// <summary>고객사 테마 글꼴이 커도(16pt) 제목이 타이틀바 안에 들어간다.</summary>
+        private static void CheckTitleFitsLargeFont()
         {
             string original = APC.UI.Theming.ApcTheme.ThemeDir;
             string tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "apcui-bigfont-" + System.Guid.NewGuid().ToString("N"));
@@ -129,14 +121,13 @@ namespace APC.UI.Checks
                 json = System.Text.RegularExpressions.Regex.Replace(json, @"""fontSize"":\s*\d+", @"""fontSize"": 16");
                 System.IO.File.WriteAllText(System.IO.Path.Combine(tmp, "theme.json"), json);
                 APC.UI.Theming.ApcTheme.Load(tmp);
-                using (var f = new ApcForm { FunctionText = "작업 시작 · LOT 스캔" })
+                using (var f = new ApcForm { TitleText = "작업 시작" })
                 {
                     var bold = APC.UI.Theming.ApcTheme.GetFont(FontStyle.Bold);
                     using (var big = new Font(bold.FontFamily, bold.Size * 1.5f, FontStyle.Bold))
-                    using (var small = new Font(bold.FontFamily, bold.Size - 1f, FontStyle.Bold))
                     {
-                        int need = TextRenderer.MeasureText("가", big).Height + TextRenderer.MeasureText("가", small).Height;
-                        Check(f.TitleBarHeight >= need, "form: two-line title fits a 16pt theme font");
+                        int need = TextRenderer.MeasureText("가", big).Height;
+                        Check(f.TitleBarHeight >= need, "form: title fits a 16pt theme font");
                     }
                 }
             }
