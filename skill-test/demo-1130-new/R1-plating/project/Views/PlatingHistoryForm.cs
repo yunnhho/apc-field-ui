@@ -18,6 +18,7 @@ namespace PlatingLotTracker.Views
             StartPosition = FormStartPosition.CenterParent;
             Size = new Size((int)(1600 * s), (int)(900 * s));
             MinimumSize = new Size((int)(1024 * s), (int)(640 * s));
+            WindowState = FormWindowState.Maximized;
             Controls.Add(new PlatingHistoryView(source));
         }
     }

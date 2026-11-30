@@ -171,12 +171,22 @@ namespace APC.UI.Controls
             // 표 머리 아래 2px 먹색 선(Steel + Ink): 머리와 본문을 분명히 가른다.
             using (var ink = new SolidBrush(ApcTheme.C(c.Text)))
                 e.Graphics.FillRectangle(ink, e.CellBounds.Left, e.CellBounds.Bottom - InkLine, e.CellBounds.Width, InkLine);
+            // 기본 그리기는 정렬하면 글자 오른쪽에 화살표 자리를 비워 긴 열 이름이 줄 바뀐다 → 글자는 늘 가운데, 화살표는 위 가운데에 작게.
+            DrawHeaderText(e.Graphics, text, Convert.ToString(e.FormattedValue), e.CellStyle.Font);
             var col = e.ColumnIndex >= 0 ? Columns[e.ColumnIndex] : null;
-            if (col == null || col.HeaderCell.SortGlyphDirection != SortOrder.None)
-                e.Paint(e.CellBounds, DataGridViewPaintParts.ContentForeground);   // 정렬 화살표는 기본 그리기에 맡김
-            else
-                DrawHeaderText(e.Graphics, text, Convert.ToString(e.FormattedValue), e.CellStyle.Font);
+            if (col != null) DrawSortArrow(e.Graphics, text, col.HeaderCell.SortGlyphDirection);
             e.Handled = true;
+        }
+
+        /// <summary>Small sort triangle at the top center of the header cell. Takes no width, so the caption keeps the full cell.</summary>
+        private static void DrawSortArrow(Graphics g, Rectangle cell, SortOrder order)
+        {
+            if (order == SortOrder.None) return;
+            int w = Math.Max(6, ApcTheme.Px(8)), h = w / 2, x = cell.X + (cell.Width - 1) / 2, y = cell.Y + Math.Max(2, ApcTheme.Px(3));
+            var pts = order == SortOrder.Ascending
+                ? new[] { new Point(x - w / 2, y + h), new Point(x + w / 2, y + h), new Point(x, y) }
+                : new[] { new Point(x - w / 2, y), new Point(x + w / 2, y), new Point(x, y + h) };
+            using (var b = new SolidBrush(ApcTheme.C(ApcTheme.Current.Colors.Text))) g.FillPolygon(b, pts);
         }
 
         protected override void OnPaint(PaintEventArgs e)

@@ -7,6 +7,7 @@ Contents: basics · templates · helpers · rules
 - **A dialog is a separate form inheriting `ApcForm`** (`ApcDialog` is a static class for message boxes only and cannot be inherited).
 - The constructor starts with `SetupDialog` per the helper table below (do not set form properties or size yourself).
 - Open from the main screen with `dlg.ShowDialog(FindForm())`.
+- **Lookup window** (a big table opened from the main screen — `ApcForm` hosting an `ApcTemplateView` such as a `HistoryView` copy, not `SetupDialog`): set `Size`/`MinimumSize` like `MainForm`, then `WindowState = FormWindowState.Maximized` so wide tables do not wrap column names. `SetupDialog` dialogs keep their own size.
 - `Columns()`, `Row()`, `S()` belong to `ApcTemplateView` and are unavailable in dialogs. Dialog sizes use `ApcTheme.Px`.
 
 ## Templates
