@@ -21,6 +21,7 @@ namespace APC.UI.Demo
             StartPosition = FormStartPosition.CenterScreen;
             Size = new Size((int)(1600 * s), (int)(900 * s));
             MinimumSize = new Size((int)(1024 * s), (int)(640 * s));
+            WindowState = FormWindowState.Maximized;   // 현장 PC 기준 전체 화면으로 시작(Size는 창 모드 크기)
 
             var menu = new FlowLayoutPanel
             {
