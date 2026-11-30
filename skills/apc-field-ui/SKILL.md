@@ -31,7 +31,7 @@ Ask for missing required items once, all together. If all three are given, proce
 ## 2. Setup
 
 - Tools: if `/c/apc-field-ui/src/APC.UI.Tools/bin/Debug/APC.UI.Tools.exe` is missing, run `bash /c/apc-field-ui/build.sh` (expect `ALL PASSED`).
-- No csproj in the work folder → `bash /c/apc-field-ui/tools/new-project.sh <folder> <ProjectName> <customer> [--framework v4.x]` (default v4.0). Relay any `알림:` line to the user.
+- No csproj in the work folder → `bash /c/apc-field-ui/tools/new-project.sh <folder> <ProjectName> <customer> [--framework v4.x]` (default v4.0, v4.0–v4.8.1; creates the folder if missing). Relay any `알림:` line to the user.
 - A csproj already exists (existing project, editing an APC.UI screen) → follow [references/setup.md](references/setup.md).
 - C# 7.3 at most (no `record`, `init`, `string?`, switch expressions, target-typed `new()`).
 
@@ -56,7 +56,7 @@ Layout is constructor code only (no designer files). Scale sizes: `S(px)` in a s
 
 - **Copying a template**: templates are `internal sealed` demo classes and cannot be referenced. Copy into a new project file: change namespace and class name, move hard-coded sample values (arrays, repeated `Rows.Add`) into `SampleMainViewSource`, and let the screen read `IMainViewSource`. Do not copy `ApcTemplateView` helpers (`Columns`, `Row`, `Titled`, `S` …).
 - No matching template → build a **new layout from existing Apc controls** on `ApcTemplateView`.
-- Fill the empty `MainView` / `IMainViewSource` made by `new-project.sh`. Set `MainForm.TitleText` to the screen name (one line — there is no function-name line under it).
+- Fill the empty `MainView` / `IMainViewSource` made by `new-project.sh`. Set `MainForm.TitleText` (4-1 "Window title").
 - **Docking**: add the Fill control to `Body` first, then Top rows from the bottom of the screen upward. A fixed row below the Fill cell (tables under a diagram): `Columns(...)` with `Dock = DockStyle.Bottom`, added after the Fill.
 - **Constructor order**: create data and every control first, subscribe events (`ValueChanged`, `Resize`, `Scanned`, `SelectedIndexChanged`) last — `Clear()`, `Titled` layout and `Rows.Add` fire them during construction.
 - One row of cards/tiles/judge panel: `Columns(S(height), cells[, percents])`. A row takes height + 12 — a Panel or `ApcGroup` holding several rows is `(S(height) + S(12)) × rows` (group: `group.HeightFor(...)`). Never guess heights.
@@ -68,7 +68,7 @@ Layout is constructor code only (no designer files). Scale sizes: `S(px)` in a s
 - **Fixed tables with different row counts in one row** (Hard Bin 8 beside Soft Bin 5): give every cell the taller table's `TitledHeight(ApcGrid.HeightForRows(max))` and leave the shorter table's empty rows — never fill the gap with a card or `ApcNoticeBar`. A table with few categories and short values can instead be transposed (categories as columns, 2–3 rows).
 - A fixed-height table/chart stacked in `Body` outside `Columns()` is still wrapped: `Columns(S(height), new Control[] { grid })` (a bare Add overlaps or loses the bottom gap).
 - **Selection**: when tapping a tile makes the cards/chart below show that unit, set `Selected = true` on that tile only. When a table row is chosen, `ClearInitialSelection = false` + select the row. A "selected row" button does nothing when `CurrentRow == null`.
-- **No settings button inside the screen.** Only a program with a settings screen calls `UseSettingsButton(...)` (title-bar gear). Open order: `AdminPasswordDialog` → `SettingsDialog` (`FailureAnalysisView.OpenSettings`). Buttons opening non-settings dialogs go in the related section's `Titled(..., Button(...))`; a disabled button's reason goes before it: `Titled(title, grid, reason = Caption(""), button)` (left of the button, vertically centered).
+- **No settings button inside the screen.** Only a program with a settings screen calls `UseSettingsButton(...)` (title-bar gear). Open order: `AdminPasswordDialog` → `SettingsDialog` (`FailureAnalysisView.OpenSettings`). Buttons opening non-settings dialogs go in the related section's `Titled(..., Button(...))` (disabled reason: 4-1 "Buttons").
 
 ### 4b. Dialogs
 
@@ -112,7 +112,7 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
 
 ## 4-1. Detail standards (confirmed by the user; a requirement file overrides)
 
-- **Window title**: screen name only (`MainForm.TitleText`, e.g. "도장 라인 모니터링"; same for the screen `base("...")`). No customer or version. The library draws the clock in the title row — no clock or header strip in the screen. Never use the brand color in screen code (confused with alarm red).
+- **Window title**: screen name only, one line — there is no function-name line under it (`MainForm.TitleText`, e.g. "도장 라인 모니터링"; same for the screen `base("...")`). No customer or version. The library draws the clock in the title row — no clock or header strip in the screen. Never use the brand color in screen code (confused with alarm red).
 - **Date/time**: date `yyyy-MM-dd`, same-day history `HH:mm:ss`, multi-day history `yyyy-MM-dd HH:mm:ss`.
 - **Decimals** (same in cards, tables, alarm text and limit text)
   - `0.0`: ℃·%RH·kN·bar·kPa·m/min·A·V·Pa·µA, defect/availability/yield %, mΩ·nA, measured cycle time s
@@ -141,9 +141,9 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
   - The judge panel sits in the **top row of `Body`** (the first `Columns()` under the title bar), never below tiles or tables. Only the scan/input `Row(...)` may sit above it (`JudgeView`); either order is fine, nothing else goes above.
   - A cause planted in the sample data (unit, Bin, item: "T04 only has high SB23") must be readable on screen as text: one cause in the panel `SubText` and a table column. A cause that exists only in the data source does not count.
   - Do not repeat its reason sentence in tiles, card footers or tables (tiles/cards follow by color only). Do not restate the limit sentence on the card of a value the panel already speaks about.
-  - Red border (`Alarm`) only on the faulty target itself. Daily totals (NG 7 EA) never get `Status = Alarm`; at most a red number via `ValueStatus = Alarm`.
+  - Red border (`Alarm`) only on the faulty target itself — daily totals (NG 7 EA) see "Card `Status`" below.
 - Status color on text = `ApcTheme.StatusText(kind)`. `ApcTheme.Status(kind)` is for fills/lines (yellow/green text is unreadable).
-- Buttons: one `Primary` main action per screen, same height as inputs (`Button(...)`). `Danger` only for irreversible or safety-bypassing actions (normal flow is `Primary`). A disabled button gets `Enabled = false` + its reason right beside it as `Caption` (default color; `StatusText(Alarm)` only if the reason is an alarm; `""` when there is none). In a `Row(...)` the reason follows the button: `Row(Caption("시리얼"), scan, button, reason)`; in a `Titled(...)` title row it comes before the button (see above).
+- Buttons: one `Primary` main action per screen, same height as inputs (`Button(...)`). `Danger` only for irreversible or safety-bypassing actions (normal flow is `Primary`). A disabled button gets `Enabled = false` + its reason right beside it as `Caption` (default color; `StatusText(Alarm)` only if the reason is an alarm; `""` when there is none). In a `Row(...)` the reason follows the button: `Row(Caption("시리얼"), scan, button, reason)`; in a `Titled(...)` title row it comes before the button: `Titled(title, grid, reason = Caption(""), button)` (left of the button, vertically centered).
 - Text: judge `SubText` and card `Footer` have at most two parts (one " · "). No formulas or statistical constants (σ̂, d2). Guidance sentences only if they fit one line. No particle placeholders ("이(가)") — write "품번 불일치 · AB222 ≠ AB212".
 - Tiles show the name only. If the requirement names tile states (정상/주의/이탈, 생산/교체 중) or a value, put the state word or value after the name in `Text` (two spaces): "DC-02  교체 예정", "T04  94.1 %" — state words exactly as the requirement lists them, never a reason sentence.
 - Titles above tables/charts/input groups: `SectionTitle()`, `Titled()` or `ApcGroup` — never a bolded `Caption`.
