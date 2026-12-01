@@ -10,7 +10,7 @@ namespace PlatingLotTracker
         public MainForm()
         {
             float s = ApcTheme.Scale;
-            TitleText = "PlatingLotTracker";   // TODO: 창 제목을 프로그램 이름으로(예: "도장 라인 모니터링")
+            TitleText = "도금 Lot 투입·시간 관리";
             StartPosition = FormStartPosition.CenterScreen;
             Size = new Size((int)(1600 * s), (int)(900 * s));
             MinimumSize = new Size((int)(1024 * s), (int)(640 * s));
