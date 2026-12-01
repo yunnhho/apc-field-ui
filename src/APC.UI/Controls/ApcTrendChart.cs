@@ -12,13 +12,14 @@ namespace APC.UI.Controls
     /// <summary>
     /// Trend line. SetValues takes values in time order (left = past); XLabels sets x-axis labels (ends, middle, etc., spread evenly).
     /// Reference = set value (gray dashed), UpperLimit/LowerLimit = limits (alarm-color dashed). The y-axis range auto-fits both the values and the reference lines.
+    /// YMin = floor for the auto range (e.g. 0 for F0, counts): the axis does not start below it unless a value is below it.
     /// </summary>
     public class ApcTrendChart : Control
     {
         private const int Ticks = 5;
         private double[] _values = new double[0];
         private string[] _xLabels = new string[0];
-        private double? _reference, _upper, _lower;
+        private double? _reference, _upper, _lower, _yMin;
 
         public ApcTrendChart()
         {
@@ -45,6 +46,9 @@ namespace APC.UI.Controls
         [Browsable(false)] public double? Reference { get { return _reference; } set { _reference = Finite(value); Invalidate(); } }
         [Browsable(false)] public double? UpperLimit { get { return _upper; } set { _upper = Finite(value); Invalidate(); } }
         [Browsable(false)] public double? LowerLimit { get { return _lower; } set { _lower = Finite(value); Invalidate(); } }
+
+        /// <summary>Lowest axis start (e.g. 0). null = fit freely. Ignored when a value or line is below it, so nothing is cut off.</summary>
+        [Browsable(false)] public double? YMin { get { return _yMin; } set { _yMin = Finite(value); Invalidate(); } }
 
         private static double? Finite(double? v)
         {
@@ -74,6 +78,15 @@ namespace APC.UI.Controls
             }
         }
 
+        /// <summary>Axis range for data min~max: 5 % margin, nice ticks, then floored at yMin when no data is below it.</summary>
+        internal static void AxisRange(double min, double max, double? yMin, int maxLabels, out double lo, out double hi, out double step)
+        {
+            double margin = (max - min) * 0.05;   // 기준선이 테두리에 겹치지 않게 여유
+            bool floor = yMin.HasValue && min >= yMin.Value;
+            NiceRange(floor ? Math.Max(yMin.Value, min - margin) : min - margin, max + margin, Ticks, maxLabels, out lo, out hi, out step);
+            if (floor && lo < yMin.Value) lo = yMin.Value;   // 0 아래 눈금(F0 −5 등)을 만들지 않는다
+        }
+
         private static double Nice(double x, bool round)
         {
             double exp = Math.Floor(Math.Log10(x));
@@ -100,10 +113,9 @@ namespace APC.UI.Controls
                 return;
             }
             double lo, hi, step;
-            double min = Min(all), max = Max(all), margin = (max - min) * 0.05;   // 기준선이 테두리에 겹치지 않게 여유
             int textH = font.Height;
             int fitLabels = (Height - textH - S(20)) / (textH * 3 / 2) + 1;   // 눈금 글자 사이 반 줄 이상 띄움
-            NiceRange(min - margin, max + margin, Ticks, fitLabels, out lo, out hi, out step);
+            AxisRange(Min(all), Max(all), _yMin, fitLabels, out lo, out hi, out step);
             string fmt = "F" + Math.Max(0, (int)Math.Ceiling(-Math.Log10(step)));
 
             int labelW = 0;

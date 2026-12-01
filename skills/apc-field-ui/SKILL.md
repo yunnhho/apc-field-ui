@@ -89,8 +89,8 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
 | Large OK/NG verdict | `ApcJudgePanel` (OK=Run, NG=Alarm, waiting=Stop). Monitoring screens also put the one "act now" item here |
 | Persistent state (interlock bypassed, test mode, manual run) | `ApcNoticeBar` (not a judge panel). In `Body`: `Columns(bar.Height, new Control[] { bar })` |
 | Name-value of the current target (process, unit, Lot ID, product, recipe) | `ApcInfoStrip`. Inside `Row()`: `Dock = None` + `Width` ≥ `PreferredWidth` (set values first) |
-| Trend chart / status lamp | `ApcTrendChart` / `ApcLamp` |
-| Value bar on a scale — weighing progress with a tolerance band, cycle time per process against takt, fill level | `ApcBar` (`Minimum`/`Maximum`, `Value`, `BandLow`/`BandHigh`, `Reference`, `Status`, `Vertical`, `Text` = value). A tolerance band narrower than 10 % of the scale is widened to 10 % by the bar itself — set the scale the requirement names (0 ~ target + tolerance) and do not hand-zoom it. Several bars: same scale, bounds from `ApcLayout.Slots`. Never assemble bars from Labels |
+| Trend chart / status lamp | `ApcTrendChart` (`YMin = 0` for values that cannot go negative: F0, counts) / `ApcLamp` |
+| Value bar on a scale — weighing progress with a tolerance band, cycle time per process against takt, fill level | `ApcBar` (`Minimum`/`Maximum`, `Value`, `BandLow`/`BandHigh`, `Reference`, `Status`, `Vertical`, `Text` = value). A tolerance band narrower than 10 % of the scale is widened to 10 % by the bar itself — set the scale the requirement names (0 ~ target + tolerance) and do not hand-zoom it. Empty slot = `Value = NaN` (bare track: no fill, band or reference line). Several bars: same scale, bounds from `ApcLayout.Slots`. Never assemble bars from Labels |
 | Settings group (instead of GroupBox) | `ApcGroup` |
 | Tabs (unit group / line switch, instead of TabControl) | `ApcTabStrip` — never fake it with several `ApcButton`s. Top row of body `Row(tabs, ...)` (`FailureAnalysisView`) |
 
@@ -127,6 +127,7 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
 - **Limits** — upper/lower limits are allowed bounds.
   - A value equal to the upper limit is not alarm/NG — **above** it is (below the lower limit likewise). Lower-only specs (yield ≥ 95.0 %, Cpk ≥ 1.33): equal passes.
   - Warning starts at its start value inclusive (`>=`/`<=`). With a warning band, a value equal to the upper limit is a warning ("상한 근접 60.0 %RH (상한 60.0)"); without one, OK.
+  - Judge the raw value; round only for display. Never round before comparing (168.04 h is over 168.0). When a rounded value would hide its verdict at the limit, show one more decimal ("F0 7.46 분 (목표 8.0)").
   - Text: limits "5.0 이하 OK", "기준 50.0 이하 · 경고 45.0 이상"; alarms "상한 초과 65.4 ℃ (상한 65.0)". Never "초과" or "도달 알람" for an equal value. Never show rule explanations like "같으면 OK".
   - One judge function per measured item, used by status text, lamp, card color, main tile/card, alarm history and detail dialog table alike.
 - **Font**: theme font and size as is. No `new Font(...)` or size multipliers — only `ApcTheme.GetFont()` (bold `GetFont(FontStyle.Bold)`). Bold only for section/group titles and value emphasis — field labels (`Caption`, `AddFieldRow`) are regular.
