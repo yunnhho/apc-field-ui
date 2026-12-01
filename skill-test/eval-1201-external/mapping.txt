@@ -1,0 +1,10 @@
+S01 <- demo-1201-effort/high/C1-plating
+S02 <- demo-1201-effort/high/R1-feeder
+S03 <- demo-1201-effort/high/R2-blister
+S04 <- demo-1201-effort/high/T1-cellmatch
+S05 <- demo-1201-effort/high/T2-retort
+S06 <- best-20/1130-Y1-finaltest
+S07 <- best-20/1130-D1-paintbooth
+S08 <- best-20/1127-r5-M2-torque
+S09 <- best-20/1127-r5-M3-tank
+S10 <- best-20/1127-f-C1-linebalance
