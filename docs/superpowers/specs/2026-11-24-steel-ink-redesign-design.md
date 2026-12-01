@@ -67,17 +67,17 @@ The user chose 1.
 | Use | Value | Existing key / new |
 |---|---|---|
 | Window background | `#E9EDF1 → #DDE3E9` | `background` |
-| Title bar | `#FBFCFD → #E8EDF2` + 1px `#B9C3CD` below | `titleBar` |
+| Title bar | `#FBFCFD → #E8EDF2` + 1px `#8E9BA8` below | `titleBar` |
 | Panel and card background | `#FDFDFE → #F1F4F7`, 1px white highlight on top | **new `panel`** |
-| General border | `#B9C3CD` | `border` |
-| Input field border | `#9AA7B4` | **new `borderStrong`** |
+| General border | `#8E9BA8` | `border` |
+| Input field border | `#6F7D8C` | **new `borderStrong`** |
 | Text / ink emphasis | `#1A1F26` | `text` (also the label bar and table header rule) |
 | Secondary text | `#5D6B7A` | `textMuted` |
 | Table header | `#F7F9FB → #E4E9EE` + 2px `text` below | `gridHeader` |
 | Table lines | `#E3E8ED` | `gridLine` |
 | Brand | The actual red of the logo PNG (mockup `#D8232A`) | **new `brand`** |
 | Primary button | `#3F5A78 → #2A4058`, border `#213347` | SVG `btn_primary_*` |
-| Secondary button | `#FDFDFE → #DFE5EB`, border `#9AA7B4` | SVG `btn_normal_*` |
+| Secondary button | `#FDFDFE → #DFE5EB`, border `#6F7D8C` | SVG `btn_normal_*` |
 
 The 5 status colors stay as they are.
 

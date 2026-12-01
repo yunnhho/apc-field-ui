@@ -230,7 +230,7 @@ namespace APC.UI.Controls
         }
 
         private const int BaseSeparatorHeight = 28;
-        private static readonly Color SeparatorColor = Color.FromArgb(0xC4, 0xCC, 0xD5);
+        private static readonly Color SeparatorColor = Color.FromArgb(0xA3, 0xAE, 0xBA);
 
         /// <summary>Main window: logo │ program name, one line, left aligned, ellipsized before the buttons.</summary>
         private void DrawMainTitle(Graphics g, Rectangle area, TextFormatFlags flags)
