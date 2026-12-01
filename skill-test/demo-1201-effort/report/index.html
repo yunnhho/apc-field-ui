@@ -1,0 +1,152 @@
+<title>Effort 비교 시연</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work
+   IDEA engineering datasheet: one test bench, three settings, measured side by side
+   PICTURE per-demo cost bars (processed input) for low/medium/high with 1차 score on each bar
+   COLOUR white ground, ink, cobalt for high, slate for medium, amber for low
+   TYPE Space Grotesk numbers + IBM Plex Sans KR text
+   LAYOUT cobalt title strip, KPI row, cost chart full width, matrix table, findings in two columns, screenshots */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#12151f,#e8ebf5);--mute:light-dark(#5a6275,#9aa3b8);--rule:light-dark(#d9deea,#262c40);--zone:light-dark(#eef2ff,#141a2e);--hi:light-dark(#1240e0,#5b82ff);--md:light-dark(#5d6b85,#8f9bb5);--lo:light-dark(#d98a00,#ffb83d);--bad:light-dark(#c62828,#ff6b6b);--strip:#1240e0}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem)}
+.strip p{margin:.4rem 0 0;opacity:.9}
+h1{font:700 clamp(28px,4vw,44px)/1.1 "IBM Plex Sans KR",sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:700 clamp(21px,2.4vw,27px)/1.25 "IBM Plex Sans KR",sans-serif;letter-spacing:-.01em;margin:0 0 .5rem}
+h3{font-size:17px;margin:0 0 .3rem}
+.num{font-family:"Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0;border-top:2px solid var(--ink);margin-top:1.5rem}
+.kpi{padding:14px 16px 16px 0;border-bottom:1px solid var(--rule)}
+.kpi .lab{font-size:14px;color:var(--mute)}
+.kpi .vals{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;margin-top:4px}
+.kpi .v{font:700 clamp(24px,2.6vw,32px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.kpi .v small{font-size:13px;font-weight:500;color:var(--mute);margin-left:3px}
+.lo{color:var(--lo)}.md{color:var(--md)}.hi{color:var(--hi)}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:.6rem 0 1rem}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:22px 28px}
+.demo{border-top:1px solid var(--rule);padding-top:10px}
+.demo h3 span{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
+.bar{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.track{height:20px;background:var(--zone);border-radius:2px;position:relative}
+.fill{height:100%;border-radius:2px}
+.fill b{position:absolute;left:6px;top:0;line-height:20px;font:600 12px "Space Grotesk",sans-serif;color:#fff}
+.score{font:700 15px "Space Grotesk",sans-serif;text-align:right;white-space:nowrap}
+.score.loss{color:var(--bad)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink);white-space:nowrap}
+td.s{font:700 16px "Space Grotesk",sans-serif;white-space:nowrap}
+td .why{display:block;font-size:13.5px;color:var(--mute);line-height:1.45;margin-top:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:28px}
+.panel{background:var(--zone);padding:18px 20px;border-radius:4px}
+.panel ul{margin:.4rem 0 0;padding-left:1.1rem}
+.panel li{margin:.35rem 0}
+.verdict{border-left:4px solid var(--hi);padding:4px 0 4px 16px;font-size:17px}
+.shots{display:grid;gap:26px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+figure{margin:0}
+figure img{display:block;width:100%;border:1px solid var(--rule)}
+figcaption{font-size:13.5px;color:var(--mute);margin-top:4px}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:700px){.row3{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+
+<header class="band strip"><div class="wrap">
+<h1>effort를 올려도 최종 점수는 그대로입니다. 1차 점수는 조금 오르고 비용은 크게 늘었습니다</h1>
+<p>apc-field-ui 스킬 시연 5개(1130-swap과 같은 주제·방식)를 Sonnet apc-demo 에이전트로 low·high에서 다시 돌렸습니다. medium은 1130-swap 결과를 그대로 씁니다. effort 외의 조건은 같습니다.</p>
+</div></header>
+
+<section class="band"><div class="wrap">
+<div class="kpis">
+ <div class="kpi"><div class="lab">1차 점수 합 (100점 만점)</div><div class="vals"><span class="v lo">94</span><span class="v md">95</span><span class="v hi">97</span></div></div>
+ <div class="kpi"><div class="lab">최종 점수 합 (2단계 뒤)</div><div class="vals"><span class="v lo">100</span><span class="v md">100</span><span class="v hi">99</span></div></div>
+ <div class="kpi"><div class="lab">시연당 처리 입력 평균</div><div class="vals"><span class="v lo">1.71<small>M</small></span><span class="v md">2.14<small>M</small></span><span class="v hi">3.48<small>M</small></span></div></div>
+ <div class="kpi"><div class="lab">1단계 평균 시간</div><div class="vals"><span class="v lo">6.8<small>분</small></span><span class="v md">8.4<small>분</small></span><span class="v hi">11.6<small>분</small></span></div></div>
+ <div class="kpi"><div class="lab">시연당 출력 · API 호출</div><div class="vals"><span class="v lo">49<small>k · 20</small></span><span class="v md">63<small>k · 23</small></span><span class="v hi">87<small>k · 30</small></span></div></div>
+</div>
+<div class="key"><span><i style="background:var(--lo)"></i>low</span><span><i style="background:var(--md)"></i>medium (1130-swap)</span><span><i style="background:var(--hi)"></i>high</span></div>
+
+<h2>high는 모든 시연에서 가장 비쌌고, 1차 점수는 R2·T1에서만 1점씩 올랐습니다</h2>
+<p class="note">막대는 시연 하나의 처리 입력(맥락 재읽기 포함, <code>tools/demo-tokens.py</code>)이고, 오른쪽 숫자는 1차 점수(20점 만점)입니다.</p>
+<div class="chart" id="chart"></div>
+</div></section>
+
+<section class="band" style="background:var(--zone)"><div class="wrap">
+<h2>1차 감점은 대부분 effort와 상관없이 같은 곳에서 나왔습니다</h2>
+<div class="scroll"><table id="matrix"><thead><tr><th>시연 · 방식</th><th>low</th><th>medium</th><th>high</th></tr></thead><tbody></tbody></table></div>
+<p class="note">최종 점수: high T2만 19점이고 나머지는 모두 20점입니다. high T2는 F0 축 문제를 고치지 않았습니다. 라이브러리에 축 최솟값이 없는데, low·medium처럼 데이터를 바꾸거나 잘라서 우회하는 방법을 거부하고 라이브러리 수정이 필요하다고 보고했습니다.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>effort가 바꾼 것</h2>
+<div class="panel"><h3 class="lo">low: 빠르고 싸지만 확인을 덜 합니다</h3><ul>
+<li>처리 입력은 medium보다 20 % 적고(1.71M), 1단계는 1.6분 빠릅니다.</li>
+<li>스스로 "PNG를 다시 열어 보지 않았다"고 밝힌 시연이 2개입니다(R1, R2).</li>
+<li>눈에 보이는 실수가 low에서만 나왔습니다. 이력 샘플의 깨진 릴 번호(R1), "다음 자리" 카드와 도식이 다른 번호를 가리킴(T1), SAP 미전송이 화면에 남지 않음(R2).</li>
+<li>판정 원값 비교는 오히려 low가 맞게 했습니다(T2, R2).</li>
+</ul></div>
+<div class="panel" style="margin-top:14px"><h3 class="hi">high: 스스로 더 찾지만 비용이 1.6배입니다</h3><ul>
+<li>카드 단위 잘림을 스스로 찾았고(R2), <code>ApcBar.Text</code> 글자 폭 때문에 막대 길이가 흔들리는 문제도 찾았습니다(T1).</li>
+<li>medium에서는 2단계 답으로 추가한 [랙 꺼냄]을 처음부터 만들었습니다(C1).</li>
+<li>스캔 후 상태를 저장소 밖 복사본에서 render해 확인했고, 1초 갱신과 전류 추이 차트를 더했습니다(C1). 질문도 더 깊습니다(정류기 공유, 0.52 % 표기).</li>
+<li>판정을 표시 자릿수로 반올림해 비교하는 문제는 그대로입니다(T2, R1 MSL).</li>
+</ul></div>
+</div>
+<div>
+<h2>effort로 안 바뀐 것: 라이브러리·지침 후보</h2>
+<div class="panel"><ul>
+<li><b>빈 자리 막대에 허용 띠가 그려짐</b>(T1, 세 effort 모두). <code>ApcBar</code>가 값이 없으면 띠를 그리지 않게 해야 합니다. 이번이 4번째입니다.</li>
+<li><b>F0 축이 −5부터 시작함</b>(T2, 세 effort 모두). <code>ApcTrendChart</code>에 축 최솟값(<code>YMin</code>) 속성을 추가할 후보입니다. high가 같은 제안을 했습니다.</li>
+<li><b>판정 반올림 비교</b>(medium·high T2, high R1). SKILL.md에 "판정은 원값, 표시만 반올림" 한 줄을 넣을 후보입니다.</li>
+<li><b><code>python -</code> 명령이 멈춰 hand-back이 막힘</b>(low C1, high R1, medium C1). low C1은 1시간 동안 멈췄고, 메인 세션이 프로세스를 끝내자 풀렸습니다. apc-demo에는 TaskStop이 없습니다. 에이전트 정의에 "heredoc 없는 python - 금지"를 넣거나 Bash 시간 제한을 두는 것이 후보입니다.</li>
+<li>한 스캔 칸에 여러 바코드, 칸 여러 개의 <code>Accepts</code> 겹침, 타일 대신 표를 쓸 때의 지침 공백은 세 effort 모두 질문했습니다.</li>
+</ul></div>
+<p class="verdict" style="margin-top:18px"><b>권장: medium을 기본으로 유지합니다.</b> high는 1차 점수 +2(95→97)를 얻는 데 처리 입력 +63 %, 1단계 시간 +38 %를 씁니다. low는 비용 −20 %에 1차 점수 −1이지만, 메인 세션이 잡아야 할 실수가 늘어납니다. 요구사항서가 긴 시연(R1·R2)만 high로 돌리는 방법은 다음 시연에서 따로 확인할 수 있습니다.</p>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--zone)"><div class="wrap">
+<h2>최종 메인 화면 비교</h2>
+<p class="note">2단계 뒤 render PNG입니다. 클릭하면 원본 크기로 열립니다. dialog·조회 화면은 각 시연의 <code>out/</code> 폴더에 있습니다.</p>
+<div class="shots" id="shots"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>조건과 진행</h2>
+<ul>
+<li>같았던 조건: PROMPT.md·REQUIREMENTS.md(경로만 바꿈), apc-demo 에이전트(Sonnet, 도구 6개), 같은 호출 문구, 5개 병렬(low 묶음 → high 묶음), APC.UI 1.32.1.0, 설치된 스킬, 같은 채점표(10항목 × 2점), 2단계 답 원칙(같은 질문이면 medium과 같은 답, 나머지는 "현행대로", 감점 항목은 "추가"로 전달).</li>
+<li>다른 점: medium은 effort를 지정하지 않은 1130-swap 기록입니다. 질문 내용이 시연마다 달라 2단계 답은 글자까지 같지는 않습니다.</li>
+<li>시간은 1단계 시작부터 보고까지입니다. low C1의 1시간 대기는 빼고, 기록상 작업이 끝난 시각으로 쟀습니다.</li>
+<li>기록: <code>skill-test/demo-1201-effort/{low,high}/*/REPORT.md</code>, 1차 PNG는 <code>out-1/</code>, 최종 PNG는 <code>out/</code>.</li>
+</ul>
+</div></section>
+
+<script>
+{
+const D=[
+ {k:'R1',n:'SMT 피더 셋업',m:'요구사항서',tok:[1060,1258,4045],s:[19,20,20],f:[20,20,20],why:['이력 표 깨진 행(미사용 슬롯 OK, "RL--")','감점 없음','감점 없음']},
+ {k:'R2',n:'PTP 포장 실적',m:'요구사항서',tok:[1131,1619,2596],s:[19,19,20],f:[20,20,20],why:['SAP 미전송이 화면에 안 남음','dialog 카드 단위 잘림','감점 없음(잘림을 스스로 고침)']},
+ {k:'T1',n:'셀 매칭 적층',m:'템플릿',tok:[1534,1395,2275],s:[18,18,19],f:[20,20,20],why:['빈 자리 막대 띠 · 다음 자리 번호 불일치','빈 자리 막대 띠 · 화면 확정 안 막음','빈 자리 막대 띠']},
+ {k:'T2',n:'레토르트 살균',m:'템플릿',tok:[2140,2957,4070],s:[19,19,19],f:[20,20,19],why:['F0 축 −5','F0 축 −5','F0 축 −5(최종도 못 고침)']},
+ {k:'C1',n:'PCB 동도금',m:'조립',tok:[2702,3482,4424],s:[19,19,19],f:[20,20,20],why:['도금조 표 아래 40px 빔','Primary가 화면 중간','강제 종료 dialog 사원증 칸 좁음']}
+];
+const E=['low','medium','high'],C=['var(--lo)','var(--md)','var(--hi)'];
+const max=Math.max(...D.flatMap(d=>d.tok));
+document.getElementById('chart').innerHTML=D.map(d=>'<div class="demo"><h3>'+d.k+' '+d.n+'<span>'+d.m+'</span></h3>'+
+ E.map((e,i)=>'<div class="bar"><span>'+e+'</span><div class="track"><div class="fill" style="width:'+(d.tok[i]/max*100).toFixed(1)+'%;background:'+C[i]+'"><b>'+(d.tok[i]/1000).toFixed(2)+'M</b></div></div><span class="score'+(d.s[i]<20?' loss':'')+'">'+d.s[i]+'</span></div>').join('')+'</div>').join('');
+document.querySelector('#matrix tbody').innerHTML=D.map(d=>'<tr><td><b>'+d.k+'</b> '+d.n+'<span class="why">'+d.m+'</span></td>'+
+ E.map((e,i)=>'<td><span class="num" style="font-weight:700;color:'+(d.s[i]<20?'var(--bad)':'inherit')+'">'+d.s[i]+' → '+d.f[i]+'</span><span class="why">'+d.why[i]+'</span></td>').join('')+'</tr>').join('');
+document.getElementById('shots').innerHTML=D.map(d=>'<div><h3>'+d.k+' '+d.n+'</h3><div class="row3">'+
+ E.map(e=>'<figure><a href="img/'+d.k+'-'+e+'.png"><img loading="lazy" src="img/'+d.k+'-'+e+'.png" alt="'+d.k+' '+e+' 최종 메인 화면"></a><figcaption>'+e+'</figcaption></figure>').join('')+'</div></div>').join('');
+}
+</script>
