@@ -56,6 +56,14 @@ td .why{display:block;font-size:13.5px;color:var(--mute);line-height:1.45;margin
 figure{margin:0}
 figure img{display:block;width:100%;border:1px solid var(--rule)}
 figcaption{font-size:13.5px;color:var(--mute);margin-top:4px}
+figcaption b{color:var(--hi)}
+.best{display:grid;gap:28px;margin-top:14px}
+.pick{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start;border-top:2px solid var(--ink);padding-top:12px}
+.pick h3{font-size:19px}
+.pick .tag{display:inline-block;font:700 13px "Space Grotesk",sans-serif;color:#fff;padding:2px 8px;border-radius:2px;margin-left:8px;vertical-align:2px}
+.pick ul{margin:.4rem 0 0;padding-left:1.1rem;font-size:15px}
+.pick li{margin:.3rem 0}
+@media(max-width:800px){.pick{grid-template-columns:minmax(0,1fr)}}
 .note{font-size:14px;color:var(--mute)}
 @media(max-width:700px){.row3{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}}
 </style>
@@ -64,6 +72,12 @@ figcaption{font-size:13.5px;color:var(--mute);margin-top:4px}
 <h1>effort를 올려도 최종 점수는 그대로입니다. 1차 점수는 조금 오르고 비용은 크게 늘었습니다</h1>
 <p>apc-field-ui 스킬 시연 5개(1130-swap과 같은 주제·방식)를 Sonnet apc-demo 에이전트로 low·high에서 다시 돌렸습니다. medium은 1130-swap 결과를 그대로 씁니다. effort 외의 조건은 같습니다.</p>
 </div></header>
+
+<section class="band"><div class="wrap">
+<h2>시연별 베스트: UI/UX·디자인·기능을 종합하면 5개 모두 high입니다</h2>
+<p class="note">effort와 상관없이 2단계 뒤 최종 결과물(메인·dialog·조회 화면, 판정 코드)로 골랐습니다. UI/UX는 3초 정보·작업 흐름·막는 이유, 디자인은 배치 균형·밀도·시각 결함, 기능은 요청 항목·판정 정확성·우회 여부를 봅니다. 디자인만 보면 medium이 앞선 시연이 셋(R1·T2·C1)입니다.</p>
+<div class="best" id="best"></div>
+</div></section>
 
 <section class="band"><div class="wrap">
 <div class="kpis">
@@ -146,7 +160,15 @@ document.getElementById('chart').innerHTML=D.map(d=>'<div class="demo"><h3>'+d.k
  E.map((e,i)=>'<div class="bar"><span>'+e+'</span><div class="track"><div class="fill" style="width:'+(d.tok[i]/max*100).toFixed(1)+'%;background:'+C[i]+'"><b>'+(d.tok[i]/1000).toFixed(2)+'M</b></div></div><span class="score'+(d.s[i]<20?' loss':'')+'">'+d.s[i]+'</span></div>').join('')+'</div>').join('');
 document.querySelector('#matrix tbody').innerHTML=D.map(d=>'<tr><td><b>'+d.k+'</b> '+d.n+'<span class="why">'+d.m+'</span></td>'+
  E.map((e,i)=>'<td><span class="num" style="font-weight:700;color:'+(d.s[i]<20?'var(--bad)':'inherit')+'">'+d.s[i]+' → '+d.f[i]+'</span><span class="why">'+d.why[i]+'</span></td>').join('')+'</tr>').join('');
+const B={
+ R1:{e:'high',ax:['high','medium','high'],why:['UI/UX: 판정판 아래 Primary와 대기 슬롯 목록, 표 내용 열에 슬롯별 원인, 최근 스캔 기록으로 직전 판정을 되짚을 수 있음','디자인: medium이 앞섬. 판정판이 전체 폭의 절반이고 진행·마운터·허가 카드로 3초 정보가 더 큼. high는 판정판이 왼쪽 1/3 열이라 덜 두드러짐','기능: 스캔 칸 4개 Accepts 분기, M210 1초 폴링, MES 조회 실패 판정, 미전송 줄이 화면에 보임'],vs:'근소한 차이입니다. 디자인만 보면 medium, 기능과 추적성을 넣으면 high입니다.'},
+ R2:{e:'high',ax:['high','high','high'],why:['UI/UX: 시간대 표가 상태 열에서 불량률 초과·포켓 빈칸을 판정(medium은 초과 행을 구분하지 않음)','디자인: 카드 5장(양품·달성률·불량률·속도)과 유형별 카드가 한 줄씩 정렬, 경계 행은 0.52로 표시','기능: 원값 판정을 RateText 한 함수로 표·카드·판정판·dialog에 공통 적용, 음수 정정 dialog 따로, 미전송 시 [재전송]과 새 지시 차단'],vs:'medium은 깔끔하지만 1.0 %·0.8 % 시간대가 정상 행과 똑같이 보입니다. low는 불량 입력 그룹 위가 비어 있습니다.'},
+ T1:{e:'high',ax:['high','high','high'],why:['UI/UX: 판정판이 할 일까지 말함("거부 · 8번 자리 셀 빼기"), 화면 [확정]도 막고 이유를 보임','디자인: 편차 막대가 도식 칸과 같은 줄에 정렬되고 값은 별도 열, 빈 자리는 번호만','기능: 기준 전압 ±10 mV 눈금으로 +·− 방향 표시, ApcBar Text 폭 함정을 피함, 판정 상수 한 곳'],vs:'medium은 세로 막대가 도식 칸과 줄이 맞지 않고, low는 절댓값 막대입니다.'},
+ T2:{e:'high',ax:['high','medium','high'],why:['UI/UX: 판정판이 알람 2건(2호기 압력·3호기 편차)을 모두 말함, 카드에 "PV 1 이탈 누적"(자동 보류 기준), QA dialog 위에 큰 자동 판정판','디자인: medium이 앞섬. "F0 누적 대 최소·목표" 막대와 0부터 시작하는 축. high는 F0 축이 −5에 남음','기능: 판정을 원값으로 RetortRules 한 곳에서 처리, 추이 데이터를 자르거나 바꾸지 않아 두 차트 시간축이 맞음'],vs:'medium은 보기에는 깔끔하지만, 화면 코드에서 F0 추이 앞부분을 잘라 실데이터에서도 시간축이 어긋납니다. low는 샘플 값만 올려 실데이터에서는 다시 −5가 됩니다. 축 문제는 ApcTrendChart에 YMin을 추가해 해결할 일입니다.'},
+ C1:{e:'high',ax:['high','medium','high'],why:['UI/UX: 판정판에 이탈 경과 초("42초째 ±5.0 % 밖"), 투입 대기 Lot마다 판정 열, 막힌 이유가 버튼 옆에','디자인: medium이 조금 앞섬. 밀도가 낮고 구획이 넓음. high는 좌우 다단이라 빽빽하지만 빈 곳이 없음','기능: 선택 조 전류 추이(SV·±5 % 선), [랙 꺼냄]을 1차부터, 1초 제자리 갱신, 실적 조회 14열'],vs:'medium도 투입 줄·인출 확인·알람 이력이 갖춰졌지만 [인출 확인]은 2단계 답으로 들어갔고, 투입 Lot 확인 표가 스캔 전이라 비어 보입니다.'}
+};
+document.getElementById('best').innerHTML=D.map(d=>{const b=B[d.k],i=E.indexOf(b.e);return '<div class="pick"><a href="img/'+d.k+'-'+b.e+'.png"><img src="img/'+d.k+'-'+b.e+'.png" alt="'+d.k+' 베스트 '+b.e+'" style="width:100%;border:1px solid var(--rule)"></a><div><h3>'+d.k+' '+d.n+'<span class="tag" style="background:'+C[i]+'">'+b.e+'</span></h3><p class="note" style="margin:.2rem 0 0">'+['UI/UX','디자인','기능'].map((a,j)=>a+' <b style="color:'+C[E.indexOf(b.ax[j])]+'">'+b.ax[j]+'</b>').join(' · ')+'</p><ul>'+b.why.map(w=>'<li>'+w+'</li>').join('')+'</ul><p class="note">'+b.vs+'</p></div></div>'}).join('');
 document.getElementById('shots').innerHTML=D.map(d=>'<div><h3>'+d.k+' '+d.n+'</h3><div class="row3">'+
- E.map(e=>'<figure><a href="img/'+d.k+'-'+e+'.png"><img loading="lazy" src="img/'+d.k+'-'+e+'.png" alt="'+d.k+' '+e+' 최종 메인 화면"></a><figcaption>'+e+'</figcaption></figure>').join('')+'</div></div>').join('');
+ E.map(e=>'<figure><a href="img/'+d.k+'-'+e+'.png"><img loading="lazy" src="img/'+d.k+'-'+e+'.png" alt="'+d.k+' '+e+' 최종 메인 화면"></a><figcaption>'+e+(B[d.k].e===e?' · <b>베스트</b>':'')+'</figcaption></figure>').join('')+'</div></div>').join('');
 }
 </script>
