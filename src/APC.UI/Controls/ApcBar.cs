@@ -13,7 +13,7 @@ namespace APC.UI.Controls
     /// The fill is the status color and half the bar thickness, so the band stays readable around it. Text (the value) sits past the far end (right / top).
     /// Several bars on one scale: give each the same Minimum/Maximum and place them with ApcLayout.Slots. Click works as on any control.
     /// A band narrower than MinBandShare of the scale is widened to it (the rest shrinks), so a 0 ~ target scale still shows a readable band.
-    /// NaN = not shown (Value NaN: no fill, e.g. before the scan).
+    /// NaN = not shown. Value NaN = an empty slot: no fill, and no band or reference line either, so it does not read as a value.
     /// </summary>
     public class ApcBar : Control
     {
@@ -100,6 +100,9 @@ namespace APC.UI.Controls
                                       track.Left + R(to * track.Width), track.Top + R(c2 * track.Height));
         }
 
+        /// <summary>Band and reference line are drawn only with a value: an empty slot shows the bare track.</summary>
+        internal bool ShowsGuides { get { return !double.IsNaN(_value); } }
+
         /// <summary>Fill rectangle, or Rectangle.Empty when Value is NaN.</summary>
         internal Rectangle FillBounds()
         {
@@ -117,7 +120,7 @@ namespace APC.UI.Controls
             using (var b = new SolidBrush(ApcTheme.C(colors.GridLine))) g.FillRectangle(b, track);
 
             double lo = Fraction(_bandLow), hi = Fraction(_bandHigh);
-            bool band = !double.IsNaN(lo) && !double.IsNaN(hi);
+            bool band = ShowsGuides && !double.IsNaN(lo) && !double.IsNaN(hi);
             var run = ApcTheme.Status(StatusKind.Run);
             if (band)
                 using (var b = new SolidBrush(ControlPaint.Light(run, 0.8f))) g.FillRectangle(b, Part(track, lo, hi, 0, 1));
@@ -131,7 +134,7 @@ namespace APC.UI.Controls
                     foreach (double f in new[] { lo, hi }) g.FillRectangle(b, Line(track, f, S(2)));
 
             double rf = Fraction(_reference);
-            if (!double.IsNaN(rf))
+            if (ShowsGuides && !double.IsNaN(rf))
                 using (var b = new SolidBrush(ApcTheme.C(colors.Text))) g.FillRectangle(b, Line(track, rf, S(3)));
 
             using (var pen = new Pen(ApcTheme.C(colors.Border))) g.DrawRectangle(pen, track.X, track.Y, track.Width - 1, track.Height - 1);

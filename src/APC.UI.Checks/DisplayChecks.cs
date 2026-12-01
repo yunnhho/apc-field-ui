@@ -15,7 +15,9 @@ namespace APC.UI.Checks
             {
                 Check(Math.Abs(bar.Fraction(4.0) - 0.5) < 1e-9 && bar.Fraction(5) == 1 && bar.Fraction(1) == 0, "bar: fraction on the scale, clamped at the ends");
                 Check(bar.FillBounds().IsEmpty, "bar: NaN value draws no fill");
+                Check(!bar.ShowsGuides, "bar: empty slot (NaN) draws no band or reference line");
                 bar.Value = 4.0;
+                Check(bar.ShowsGuides, "bar: band and reference line shown with a value");
                 var f = bar.FillBounds();
                 Check(f.Left == 0 && f.Width == 200 && f.Top == 10 && f.Height == 20, "bar: horizontal fill from the left, middle half of the thickness (" + f + ")");
                 bar.Maximum = bar.Minimum;
@@ -65,6 +67,12 @@ namespace APC.UI.Checks
             Check((hi - lo) / step + 1 <= 4 && lo <= 20.4 && hi >= 25.6, "trend: short chart widens step to fit labels (was " + lo + "~" + hi + " / " + step + ")");
             ApcTrendChart.NiceRange(20.4, 25.6, 5, 1, out lo, out hi, out step);
             Check((hi - lo) / step + 1 <= 2 && lo <= 20.4 && hi >= 25.6, "trend: at least 2 labels (low~high) on a tiny chart");
+            ApcTrendChart.AxisRange(0.4, 12.6, null, int.MaxValue, out lo, out hi, out step);
+            Check(lo < 0, "trend: without YMin the margin may start below 0 (was " + lo + ")");
+            ApcTrendChart.AxisRange(0.4, 12.6, 0, int.MaxValue, out lo, out hi, out step);
+            Check(lo == 0 && hi >= 12.6, "trend: YMin 0 keeps the axis from starting below 0 (was " + lo + "~" + hi + ")");
+            ApcTrendChart.AxisRange(-3, 12.6, 0, int.MaxValue, out lo, out hi, out step);
+            Check(lo <= -3, "trend: a value below YMin is not cut off (was " + lo + ")");
             using (var chart = new ApcTrendChart())
             {
                 chart.SetValues(new[] { 1.0, double.NaN, 2.0 });
