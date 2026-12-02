@@ -11,7 +11,7 @@ namespace APC.UI.Demo.Templates
     /// </summary>
     internal sealed class EquipmentView : ApcTemplateView
     {
-        private const int SampleHistoryRows = 16;
+        private const int SampleHistoryRows = 18;
 
         // 설비명, 상태(타일은 램프 + 이름만, 사유는 값 카드·알람 이력에)
         private static readonly object[][] Machines =
@@ -86,7 +86,7 @@ namespace APC.UI.Demo.Templates
             Body.Controls.Add(Titled("최근 알람 이력", grid));
             Body.Controls.Add(Columns(S(120), cards));
             Body.Controls.Add(Columns(S(90), tiles));
-            Body.Controls.Add(Columns(S(160), new Control[] { judge }));
+            Body.Controls.Add(Columns(S(88), new Control[] { judge }));
         }
 
         private void OpenDetail()

@@ -127,7 +127,7 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
 - **Limits** — upper/lower limits are allowed bounds.
   - A value equal to the upper limit is not alarm/NG — **above** it is (below the lower limit likewise). Lower-only specs (yield ≥ 95.0 %, Cpk ≥ 1.33): equal passes.
   - Warning starts at its start value inclusive (`>=`/`<=`). With a warning band, a value equal to the upper limit is a warning ("상한 근접 60.0 %RH (상한 60.0)"); without one, OK.
-  - Judge the raw value; round only for display. Never round before comparing (168.04 h is over 168.0). When a rounded value would hide its verdict at the limit, show one more decimal ("F0 7.46 분 (목표 8.0)").
+  - Judge the raw value; round only for display. Never round before comparing (168.04 h is over 168.0). When a rounded value would hide its verdict at the limit and the requirement gives no decimals for it, show one more decimal ("7.96 → 7.96 (목표 8.0)"). A format the requirement gives is kept everywhere — panel text, cards, tables, dialogs; the verdict word carries the rest ("주의 · F0 8.0 분 (목표 8.0)").
   - Text: limits "5.0 이하 OK", "기준 50.0 이하 · 경고 45.0 이상"; alarms "상한 초과 65.4 ℃ (상한 65.0)". Never "초과" or "도달 알람" for an equal value. Never show rule explanations like "같으면 OK".
   - One judge function per measured item, used by status text, lamp, card color, main tile/card, alarm history and detail dialog table alike.
 - **Font**: theme font and size as is. No `new Font(...)` or size multipliers — only `ApcTheme.GetFont()` (bold `GetFont(FontStyle.Bold)`). Bold only for section/group titles and value emphasis — field labels (`Caption`, `AddFieldRow`) are regular.
@@ -138,7 +138,7 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
 - One fact, one place:
   - The most important verdict is one big `ApcJudgePanel` (one per screen; persistent states use `ApcNoticeBar`). If the requirement names "the most important information" (e.g. delivery deadline), put it in the panel's big text or `SubText` — not in a small card beside it.
   - Monitoring several units (tiles + selected-unit cards): the panel speaks for the **whole line** — the worst unit, naming it ("CF-3 알람 / ...") — and does not change with tile selection. The selected unit shows in its tile, cards and charts. Several units at the same worst level → count + the first ones ("금형 교체 필요 2건", SubText lists them).
-  - Judge panel height: `S(220)` when it shares its row with value cards (`JudgeView`); alone across the full width `S(160)`. Never taller — `SubText` grows with the panel, so a bigger panel does not make the reason easier to read.
+  - Judge panel height: `S(140)` when it shares its row with value cards (`JudgeView`); alone across the full width `S(88)`. Never taller — the panel is a headline, not the screen; the space goes to the work area (scan row, diagram, table).
   - The judge panel sits in the **top row of `Body`** (the first `Columns()` under the title bar), never below tiles or tables. Only the scan/input `Row(...)` may sit above it (`JudgeView`); either order is fine, nothing else goes above.
   - A cause planted in the sample data (unit, Bin, item: "T04 only has high SB23") must be readable on screen as text: one cause in the panel `SubText` and a table column. A cause that exists only in the data source does not count.
   - Do not repeat its reason sentence in tiles, card footers or tables (tiles/cards follow by color only). Do not restate the limit sentence on the card of a value the panel already speaks about.
@@ -150,6 +150,15 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
 - Titles above tables/charts/input groups: `SectionTitle()`, `Titled()` or `ApcGroup` — never a bolded `Caption`.
 - Side-by-side tables keep the default row height. Never paint row backgrounds with status colors — use lamp + bold `StatusText` in the relevant cell.
 - No screen methods/helpers named like `Control` members (`Refresh`, `Text` → e.g. `Reload`). No `ShowLamp` on indicator cards without a verdict (counts, OEE).
+
+**Operator flow** (render cannot check these — walk it yourself before the PNG review)
+- Write the main task as steps — "look at X → scan/press Y → see Z → next" — for the normal case and for each NG/reject/block case. Each step's control sits next to the previous step's result; no step sends the eye or mouse across the screen and back.
+- After NG, reject or a block, the screen says the next action and what releases the block (panel `SubText` or the disabled button's reason), and the control for that action is enabled right there ("8번 셀 빼기" → `[거부 셀 뺐음]` beside the scan field).
+- The scan/input field shows whether it accepts input now: disabled with its reason while blocked, enabled and focused when waiting.
+- Acting on a picked item (tile, row, valve, process): double-click on the item opens the same dialog as the button, and the picked item is marked where the operator picked it (diagram and table alike).
+- A list that collects input for the next action (carts for a new batch) belongs to that action, next to its scan field — never shared with a running unit's list.
+- Dialogs that block confirm name every unmet condition, not only the first ("12장 중 7장 · 8번 거부 셀 빼기").
+- Choice combos for a verdict, defect type or disposition start empty — never preselect an answer the operator must decide.
 
 **Status colors** (process state → `StatusKind`)
 - Step tables (OCAP, approval flow) and every per-item sequence marker (step tiles, next cell to fill, next bolt, next row): done = `Run`, the current/next item = `Warn`, not started = `Stop`; the word column or cell text says which ("완료", "확인 중", "다음", "대기"). `Info` is never a "current" color. The judge panel speaks for the whole screen: normal progress ("3층 · 6번 칸") = `Run`.
@@ -177,7 +186,8 @@ Copy this list into your response and tick each item. On failure, fix and redo f
 ```
 - [ ] verify.sh: build warnings 0, errors 0, every type 점검 0건
 - [ ] PNG review: answer each with yes/no (all of 4-1 still applies)
-  - [ ] Judge panel in the top row of the screen?
+  - [ ] Judge panel in the top row of the screen, at `S(140)`/`S(88)`?
+  - [ ] Operator flow walked (4-1 "Operator flow"): normal and NG/block steps each next to the previous one, next action and its control visible after NG/block?
   - [ ] The cause (unit/Bin/item) readable as text on screen?
   - [ ] Every blocked action stays blocked — the user cannot unlock it by changing a combo/field on the screen or dialog?
   - [ ] No empty area below or beside a table/chart, no lopsided row?

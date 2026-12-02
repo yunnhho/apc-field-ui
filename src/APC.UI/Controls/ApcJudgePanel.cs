@@ -20,7 +20,7 @@ namespace APC.UI.Controls
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            Size = new Size(S(400), S(220));
+            Size = new Size(S(400), S(140));
             ApcTheme.Changed += OnThemeChanged;
         }
 
