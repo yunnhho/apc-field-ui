@@ -35,15 +35,14 @@ namespace APC.UI.Theming
             if (cols <= 0 || rows <= 0) return new System.Drawing.Rectangle[0];
             fill = System.Math.Max(0, System.Math.Min(1, fill));
             var result = new System.Drawing.Rectangle[cols * rows];
+            // 모든 칸이 같은 크기 — 칸마다 반올림하면 줄마다 폭·끝이 1px씩 어긋난다
+            double cw = (double)area.Width / cols, ch = (double)area.Height / rows;
+            int w = (int)System.Math.Round(cw * fill), h = (int)System.Math.Round(ch * fill);
+            if (square) w = h = System.Math.Min(w, h);
             for (int r = 0; r < rows; r++)
                 for (int c = 0; c < cols; c++)
-                {
-                    int x0 = area.Left + area.Width * c / cols, x1 = area.Left + area.Width * (c + 1) / cols;
-                    int y0 = area.Top + area.Height * r / rows, y1 = area.Top + area.Height * (r + 1) / rows;
-                    int w = (int)System.Math.Round((x1 - x0) * fill), h = (int)System.Math.Round((y1 - y0) * fill);
-                    if (square) w = h = System.Math.Min(w, h);
-                    result[r * cols + c] = new System.Drawing.Rectangle(x0 + (x1 - x0 - w) / 2, y0 + (y1 - y0 - h) / 2, w, h);
-                }
+                    result[r * cols + c] = new System.Drawing.Rectangle(
+                        area.Left + (int)System.Math.Round(c * cw + (cw - w) / 2), area.Top + (int)System.Math.Round(r * ch + (ch - h) / 2), w, h);
             return result;
         }
     }

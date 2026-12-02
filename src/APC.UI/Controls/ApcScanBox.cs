@@ -25,6 +25,8 @@ namespace APC.UI.Controls
     /// Feedback happens once after Scanned is handled: success/failure per e.Accepted. A rejected code stays selected in the field so the next scan overwrites it (not cleared).
     /// A field that is not attached never raises Scanned (plain input field). Typed text + Enter is not Scanned either (scanner-speed input only) —
     /// if manual entry must be accepted, handle KeyDown Enter separately.
+    /// Disabled (Enabled = false, e.g. blocked until an NG is handled): still swallows scans so the scanner's Enter cannot press the focused button,
+    /// but rejects them (red flash + alarm sound; Text and Scanned untouched) — unless another enabled scan field on the form takes the code.
     /// With several scan fields on one form (mold + employee badge), attach all and give each an Accepts (which codes it takes):
     /// a code goes to the field that accepts it (regardless of focus or scan order). A code no field accepts goes to the focused scan field (or the first attached one) and the app rejects it.
     /// </summary>
@@ -125,7 +127,8 @@ namespace APC.UI.Controls
 
         bool IMessageFilter.PreFilterMessage(ref Message m)
         {
-            if (_host == null || Form.ActiveForm != _host || !Visible || !Enabled) return false;
+            if (_host == null || Form.ActiveForm != _host || !Visible) return false;
+            if (!Enabled && OtherEnabledBoxOnHost()) return false;   // 켜진 스캔 칸이 받는다 — 꺼진 칸이 가로채지 않게
             var focused = FindFocused(_host);
             if (focused is ApcScanBox && focused != this) return false;   // 포커스된 다른 스캔 박스에 양보
 
@@ -175,7 +178,15 @@ namespace APC.UI.Controls
         {
             var target = RouteTarget(code);
             RestoreSnapshot(focused, target);
-            target.Receive(code);
+            if (target.Enabled) target.Receive(code);
+            else target.Flash(false);   // 막힌 칸: 스캔(Enter 포함)은 삼키되 받지 않는다
+        }
+
+        private bool OtherEnabledBoxOnHost()
+        {
+            foreach (var box in AttachedBoxes)
+                if (box != this && box._host == _host && box.Enabled && box.Visible && box.FindForm() == _host) return true;
+            return false;
         }
 
         /// <summary>If this field does not accept the code, the field on the same form that does (enabled and visible). Otherwise this field.</summary>

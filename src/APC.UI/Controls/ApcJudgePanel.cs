@@ -37,8 +37,7 @@ namespace APC.UI.Controls
         /// <summary>Text color on the background. White text is unreadable on yellow (warning), so that uses the default text color.</summary>
         internal static Color ForeFor(StatusKind status)
         {
-            var c = ApcTheme.Current.Colors;
-            return ApcTheme.C(status == StatusKind.Warn ? c.Text : c.TextInverse);
+            return ApcTheme.TextOn(status);
         }
 
         protected override void OnPaint(PaintEventArgs e)
