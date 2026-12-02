@@ -51,7 +51,7 @@ namespace APC.UI.Demo.Templates
 
             Body.Controls.Add(cards);
             Body.Controls.Add(infoBar);
-            Body.Controls.Add(Columns(S(160), new Control[] { judge }));
+            Body.Controls.Add(Columns(S(88), new Control[] { judge }));
         }
 
         private static Label Info(string text)

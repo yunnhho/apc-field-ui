@@ -24,7 +24,7 @@ namespace APC.UI.Demo.Templates
         private readonly ApcValueCard _ng = Card("NG", "EA", "");
         private readonly ApcValueCard _rate = Card("불량률", "%", "NG / 생산");
         private readonly ApcGrid _grid = new ApcGrid { Dock = DockStyle.Fill, ReadOnly = true };
-        private const int SampleHistoryRows = 21;
+        private const int SampleHistoryRows = 24;
         private readonly Random _sample = new Random(7);
         private int _okCount = 405, _ngCount = 7;
 
@@ -63,7 +63,7 @@ namespace APC.UI.Demo.Templates
             // Top 도킹은 나중에 Add한 것이 위 → 이력(Fill) 먼저, 그다음 아래 줄부터
             Body.Controls.Add(_grid);
             Body.Controls.Add(Columns(S(130), new Control[] { _total, _ok, _ng, _rate }, new[] { 25f, 25f, 25f, 25f }));
-            Body.Controls.Add(Columns(S(220), new Control[] { _judge, _load, _disp }, new[] { 50f, 25f, 25f }));
+            Body.Controls.Add(Columns(S(140), new Control[] { _judge, _load, _disp }, new[] { 50f, 25f, 25f }));
             Body.Controls.Add(Row(Caption("모델"), _model, Caption("시리얼"), _scan, recipe));
             ShowCounts();
         }
