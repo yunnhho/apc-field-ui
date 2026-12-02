@@ -109,6 +109,16 @@ namespace APC.UI.Theming
             return c;
         }
 
+        /// <summary>
+        /// Text color on a status-color fill (cells, tiles or labels you paint with Status): white, except dark text on yellow (Warn).
+        /// Use it whenever a Label's BackColor is a status color — black text on dark green/red is the usual mistake. Same rule as ApcJudgePanel.
+        /// </summary>
+        public static Color TextOn(StatusKind kind)
+        {
+            EnsureLoaded();
+            return C(kind == StatusKind.Warn ? Current.Colors.Text : Current.Colors.TextInverse);
+        }
+
         private const double MinTextContrast = 4.5;
 
         internal static double Contrast(Color a, Color b)

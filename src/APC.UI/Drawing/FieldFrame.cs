@@ -14,9 +14,17 @@ namespace APC.UI.Drawing
         {
             if (ApcTheme.Current == null) return SystemColors.Window;
             var c = ApcTheme.Current.Colors;
-            if (!enabled) return ApcTheme.C(c.Background[0]);
+            if (!enabled) return Disabled(c);
             if (readOnly) return ApcTheme.C(c.GridLine);
             return focused ? FocusFill : Color.White;
+        }
+
+        /// <summary>Disabled fill: darker than the form background and the read-only gray, so a field that takes no input reads as off, not as an empty white box.</summary>
+        private static Color Disabled(ThemeColors c)
+        {
+            Color a = ApcTheme.C(c.Background[c.Background.Length - 1]), b = ApcTheme.C(c.BorderStrong);
+            const double k = 0.25;
+            return Color.FromArgb((int)(a.R + (b.R - a.R) * k), (int)(a.G + (b.G - a.G) * k), (int)(a.B + (b.B - a.B) * k));
         }
 
         internal static Color TextColor(bool enabled)

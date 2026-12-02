@@ -27,6 +27,7 @@ namespace APC.UI.Checks
             Run("input", RunInputChecks);
             Run("display", RunDisplayChecks);
             Run("dialog-layout", RunDialogLayoutChecks);
+            Run("demo-finding", RunDemoFindingChecks);
             Run("lint", RunLintChecks);
             Run("tools", RunToolChecks);  // 마지막: render가 전역 테마를 바꾼다
 

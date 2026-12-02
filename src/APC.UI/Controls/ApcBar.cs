@@ -11,7 +11,7 @@ namespace APC.UI.Controls
     /// One value bar on a fixed scale (Minimum ~ Maximum): weighing progress, cycle time per process, fill level.
     /// Optional tolerance band (BandLow ~ BandHigh, light green with dark edges that stay visible over the fill) and one reference line (takt, target).
     /// The fill is the status color and half the bar thickness, so the band stays readable around it. Text (the value) sits past the far end (right / top).
-    /// Several bars on one scale: give each the same Minimum/Maximum and place them with ApcLayout.Slots. Click works as on any control.
+    /// Several bars on one scale: give each the same Minimum/Maximum and TextWidth and place them with ApcLayout.Slots. Click works as on any control.
     /// A band narrower than MinBandShare of the scale is widened to it (the rest shrinks), so a 0 ~ target scale still shows a readable band.
     /// NaN = not shown. Value NaN = an empty slot: no fill, and no band or reference line either, so it does not read as a value.
     /// </summary>
@@ -55,6 +55,14 @@ namespace APC.UI.Controls
 
         protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); Invalidate(); }
 
+        private int _textWidth;
+
+        /// <summary>
+        /// Room kept for Text past the bar end, in px (0 = just wide enough for the current Text). Bars stacked on one scale with texts of
+        /// different lengths ("+8.0", "-2.0", "기준") end at different points; give them all the same TextWidth so their ends line up. Ignored when Vertical.
+        /// </summary>
+        [DefaultValue(0)] public int TextWidth { get { return _textWidth; } set { _textWidth = Math.Max(0, value); Invalidate(); } }
+
         /// <summary>Smallest share of the bar the tolerance band takes. A narrower band (±0.5 % on a 0 ~ target scale) is widened to this, and the parts below/above it shrink in proportion.</summary>
         public const double MinBandShare = 0.1;
 
@@ -83,6 +91,7 @@ namespace APC.UI.Controls
         internal Rectangle Track()
         {
             var r = ClientRectangle;
+            if (!_vertical && _textWidth > 0) return Rectangle.FromLTRB(r.Left, r.Top, r.Right - _textWidth - S(8), r.Bottom);
             if (string.IsNullOrEmpty(Text)) return r;
             var need = TextRenderer.MeasureText(Text, ApcTheme.GetFont(FontStyle.Bold));
             return _vertical
