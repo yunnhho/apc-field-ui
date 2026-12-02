@@ -26,6 +26,12 @@ namespace GrindingBarcode.Data
         /// <summary>[초기화] → CT 0 쓰기, 모든 칸 비움.</summary>
         void Reset(int block, int row);
 
+        /// <summary>운전·정지 중 설비 [초기화]: CT 0 쓰기 + 모든 칸 비움 + 기록(설비·시각·사유). 사유는 선택 항목 글 또는 "기타 · 내용".</summary>
+        void ResetRunning(int block, int row, string reason);
+
+        /// <summary>운전·정지 중 초기화 기록(오래된 것부터).</summary>
+        IList<ResetRecord> GetResetLog();
+
         /// <summary>관리자 비밀번호(숫자 4자리, 공용 1개) 확인.</summary>
         bool CheckAdminPassword(string password);
 

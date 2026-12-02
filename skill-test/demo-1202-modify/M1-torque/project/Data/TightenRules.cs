@@ -23,6 +23,7 @@ namespace TorqueSequence.Data
         public const decimal TorqueMin = 9.0m, TorqueMax = 11.0m;   // N·m, 경계 포함 OK
         public const int AngleMin = 30, AngleMax = 60;              // °, 경계 포함 OK
         public const int MaxNgPerPoint = 2;                         // 같은 포인트 NG 2회째 → 재체결 불가
+        public const int ToolWarnDays = 7;                          // 교정 만료 7일 전부터(7일 남음 포함) 경고
         public static readonly int[] Sequence = { 1, 6, 2, 7, 3, 8, 4, 9, 5, 10 };
 
         public static bool TorqueOk(decimal torque) { return torque >= TorqueMin && torque <= TorqueMax; }
@@ -46,6 +47,15 @@ namespace TorqueSequence.Data
             bool t = !TorqueOk(r.Torque), a = !AngleOk(r.Angle);
             return t && a ? "토크·각도" : t ? "토크" : a ? "각도" : null;
         }
+
+        /// <summary>교정 만료일까지 남은 날수(만료일 당일 0, 지나면 음수).</summary>
+        public static int ToolDaysLeft(DateTime today, DateTime expiry) { return (int)(expiry.Date - today.Date).TotalDays; }
+
+        /// <summary>만료일이 지났으면 true(만료일 당일까지는 사용 가능). 자동 모드 공구 체결값만 막는다.</summary>
+        public static bool ToolExpired(DateTime today, DateTime expiry) { return ToolDaysLeft(today, expiry) < 0; }
+
+        /// <summary>만료 7일 전부터 만료일 당일까지 경고(경고만, 막지 않는다).</summary>
+        public static bool ToolWarn(DateTime today, DateTime expiry) { int d = ToolDaysLeft(today, expiry); return d >= 0 && d <= ToolWarnDays; }
 
         public static string Torque(decimal v) { return v.ToString("0.0", CultureInfo.InvariantCulture); }
     }

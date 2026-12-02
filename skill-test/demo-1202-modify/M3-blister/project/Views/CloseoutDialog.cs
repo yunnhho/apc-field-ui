@@ -18,6 +18,7 @@ namespace BlisterPackOutput.Views
 
         private readonly Func<bool> _machineRunning;
         private readonly bool _qaRequired;
+        private readonly int _pendingStops;
         private readonly ApcScanBox _worker = new ApcScanBox { ScanOnly = true };
         private readonly ApcScanBox _qa = new ApcScanBox { ScanOnly = true };
         private readonly ApcButton _confirm = new ApcButton { Text = "마감", Variant = ApcButtonVariant.Primary };
@@ -33,6 +34,7 @@ namespace BlisterPackOutput.Views
         public CloseoutDialog(WorkOrder order, ProductionSnapshot totals, Func<bool> machineRunning)
         {
             _machineRunning = machineRunning;
+            _pendingStops = totals.PendingStops().Count;
             _qaRequired = ProductionRules.RateExceeded(totals.Defects, totals.Punches);
             SetupDialog("실적 마감", 760);
 
@@ -97,6 +99,7 @@ namespace BlisterPackOutput.Views
 
         private string BlockedReason()
         {
+            if (_pendingStops > 0) return "정지 사유 입력 필요 · " + _pendingStops + "건";
             if (_machineRunning()) return "포장기 운전 중 · 정지 후 마감";
             if (_worker.Text.Length == 0) return "작업자 사원증 스캔 필요";
             if (_qaRequired && _qa.Text.Length == 0) return "QA 사원증 스캔 필요";

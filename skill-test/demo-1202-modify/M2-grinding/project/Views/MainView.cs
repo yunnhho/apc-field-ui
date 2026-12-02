@@ -138,6 +138,7 @@ namespace GrindingBarcode.Views
             cells.Add(first ? TimeText.Format(r.TargetMinutes) : "");
             bool shows = r.State == EquipState.Run || r.State == EquipState.Stopped || r.State == EquipState.Done;
             cells.Add(first && shows ? TimeText.Format(r.ElapsedMinutes) : "");
+            cells.Add(first && r.ShowsRemaining ? TimeText.FormatRemaining(r.TargetMinutes - r.ElapsedMinutes) : "");
             cells.Add(first ? SendIcon(r) : null);
             cells.Add(first ? ResetIcon(r) : null);
             cells.Add(first ? (object)StateOf(r) : null);
@@ -172,15 +173,20 @@ namespace GrindingBarcode.Views
                 case EquipState.Idle: return HasLot(r) ? new ApcLampValue(StatusKind.Warn, "전송 필요") : new ApcLampValue(StatusKind.Stop, "대기");
             }
             if (r.TargetMismatch) return new ApcLampValue(StatusKind.Warn, "시간 불일치");
+            if (r.PrepareNextLot) return new ApcLampValue(StatusKind.Warn, "운전 · LOT 준비");
             if (r.State == EquipState.Sent) return new ApcLampValue(StatusKind.Info, "전송됨");
             return new ApcLampValue(StatusKind.Run, r.State == EquipState.Run ? "운전" : "완료");
         }
 
         private void StyleRow(DataGridViewRow row, EquipmentRow r)
         {
-            if (!r.TargetMismatch) return;
-            var cell = row.Cells["target"];
-            cell.Style.ForeColor = ApcTheme.StatusText(StatusKind.Alarm);
+            if (r.TargetMismatch) Emphasize(row.Cells["target"], StatusKind.Alarm);
+            if (r.PrepareNextLot) Emphasize(row.Cells["remain"], StatusKind.Warn);
+        }
+
+        private static void Emphasize(DataGridViewCell cell, StatusKind kind)
+        {
+            cell.Style.ForeColor = ApcTheme.StatusText(kind);
             cell.Style.Font = ApcTheme.GetFont(FontStyle.Bold);
         }
 
@@ -229,7 +235,7 @@ namespace GrindingBarcode.Views
         {
             var g = new ApcGrid { Dock = DockStyle.Fill, ReadOnly = true, AllowUserToResizeColumns = false, FillRows = true };
             bool high = _blocks[block].SlotCount > HighSpeedSlotsPerLine;
-            Col(g, "no", "No", 60);
+            Col(g, "no", "No", 45);
             var name = g.Columns[g.Columns.Add("name", "설비명칭")];
             name.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             name.MinimumWidth = S(180);
@@ -237,14 +243,15 @@ namespace GrindingBarcode.Views
             for (int c = 0; c < 2; c++)
             {
                 Col(g, "spec" + c, "SPEC", 240).Tag = c;
-                Col(g, "lot" + c, "LOT No", 140).Tag = c;
-                Col(g, "barrel" + c, "바렐", 70).Tag = c;
+                Col(g, "lot" + c, "LOT No", 135).Tag = c;
+                Col(g, "barrel" + c, "바렐", 55).Tag = c;
             }
-            Col(g, "rpm", "RPM", 80);
-            Col(g, "target", "운전목표 (시:분)", 135);
-            Col(g, "elapsed", "현재운전 (시:분)", 135);
-            g.Columns.Add(new ApcIconColumn { Name = "send", HeaderText = "전송", IconName = "icon_play", Width = S(70), SortMode = DataGridViewColumnSortMode.NotSortable });
-            g.Columns.Add(new ApcIconColumn { Name = "reset", HeaderText = "초기화", IconName = "icon_reset", Width = S(80), SortMode = DataGridViewColumnSortMode.NotSortable });
+            Col(g, "rpm", "RPM", 70);
+            Col(g, "target", "운전목표 (시:분)", 125);
+            Col(g, "elapsed", "현재운전 (시:분)", 125);
+            Col(g, "remain", "잔여 (시:분)", 105);
+            g.Columns.Add(new ApcIconColumn { Name = "send", HeaderText = "전송", IconName = "icon_play", Width = S(55), SortMode = DataGridViewColumnSortMode.NotSortable });
+            g.Columns.Add(new ApcIconColumn { Name = "reset", HeaderText = "초기화", IconName = "icon_reset", Width = S(65), SortMode = DataGridViewColumnSortMode.NotSortable });
             g.Columns.Add(new ApcLampColumn { Name = "state", HeaderText = "상태" });
             foreach (DataGridViewColumn c in g.Columns)
             {
@@ -331,9 +338,21 @@ namespace GrindingBarcode.Views
         private void Reset(int index)
         {
             var r = _rows[index];
-            string ask = r.State == EquipState.Run ? "운전 중인 설비를 초기화합니다. 작업이 중단됩니다." : "입력한 LOT과 전송한 시간을 지웁니다.";
-            if (!ApcDialog.Confirm(FindForm(), r.Name + "\n" + ask + "\n초기화할까요?")) return;
+            if (r.State == EquipState.Run || r.State == EquipState.Stopped) { ResetRunning(index, r); return; }
+            if (!ApcDialog.Confirm(FindForm(), r.Name + "\n입력한 LOT과 전송한 시간을 지웁니다.\n초기화할까요?")) return;
             _source.Reset(Block, index);
+            Reload();
+        }
+
+        /// <summary>운전·정지 중 초기화: 관리자 비밀번호 + 사유(ResetRunningDialog) → 기록과 함께 초기화.</summary>
+        private void ResetRunning(int index, EquipmentRow r)
+        {
+            string progress = TimeText.Format(r.ElapsedMinutes) + " / " + TimeText.Format(r.TargetMinutes);
+            using (var dlg = new ResetRunningDialog(r.Name, r.State == EquipState.Run ? "운전" : "정지", progress, _source.CheckAdminPassword))
+            {
+                if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
+                _source.ResetRunning(Block, index, dlg.Reason);
+            }
             Reload();
         }
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace GrindingBarcode.Data
@@ -32,10 +33,27 @@ namespace GrindingBarcode.Data
         public readonly int ElapsedMinutes;      // CT 현재값(분)
         public readonly EquipState State;
 
+        public const int PrepareMinutes = 60;   // 다음 LOT 준비 기준: 잔여 1:00 이하
+
         public EquipmentRow(string name, IList<SlotValue> slots, string rpm, int targetMinutes, int deviceTargetMinutes, int elapsedMinutes, EquipState state)
         {
             Name = name; Slots = slots; Rpm = rpm; TargetMinutes = targetMinutes;
             DeviceTargetMinutes = deviceTargetMinutes; ElapsedMinutes = elapsedMinutes; State = state;
+        }
+
+        /// <summary>잔여(운전목표 − 현재운전)를 보이는 행: 운전·정지 상태이고 목표가 있을 때만.</summary>
+        public bool ShowsRemaining
+        {
+            get { return (State == EquipState.Run || State == EquipState.Stopped) && TargetMinutes > 0; }
+        }
+
+        /// <summary>잔여 분. 0 이하는 0. ShowsRemaining일 때만 의미.</summary>
+        public int RemainingMinutes { get { return Math.Max(0, TargetMinutes - ElapsedMinutes); } }
+
+        /// <summary>잔여 1:00 이하(포함) = 다음 LOT 준비. 원값으로 비교한다.</summary>
+        public bool PrepareNextLot
+        {
+            get { return ShowsRemaining && TargetMinutes - ElapsedMinutes <= PrepareMinutes; }
         }
 
         /// <summary>CT에 올라간 값이 운전목표시간과 다름(전송 뒤에만 의미).</summary>
@@ -63,6 +81,16 @@ namespace GrindingBarcode.Data
         public readonly string Lot, Barrel;
         public readonly LotInfo Info;
         public SlotInput(string lot, string barrel, LotInfo info) { Lot = lot; Barrel = barrel; Info = info; }
+    }
+
+    /// <summary>운전·정지 중 초기화 기록 1건(설비·시각·사유).</summary>
+    internal sealed class ResetRecord
+    {
+        public readonly string Equipment, Reason;
+        public readonly DateTime Time;
+        public ResetRecord(string equipment, DateTime time, string reason) { Equipment = equipment; Time = time; Reason = reason; }
+        /// <summary>화면·로그에 보일 시각(HH:mm:ss).</summary>
+        public string TimeText { get { return Time.ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture); } }
     }
 
     /// <summary>블럭별 통신 설정 1행(시스템 설정 창).</summary>

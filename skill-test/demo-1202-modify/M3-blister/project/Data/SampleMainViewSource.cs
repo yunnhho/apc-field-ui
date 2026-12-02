@@ -7,10 +7,12 @@ namespace BlisterPackOutput.Data
     internal sealed class SampleMainViewSource : IMainViewSource
     {
         private const int SampleSpeed = 168, SampleLowMinutes = 12;
+        private static readonly DateTime SampleNow = new DateTime(2026, 12, 1, 12, 42, 0);
 
         private readonly WorkOrder _order = new WorkOrder("WO-261130-021", "AP500-30", "아세트펜정 500mg 10정×3블리스터", "B2611-0347",
             120000, 10, 3, "REL");
         private readonly List<HourRow> _hourly;
+        private readonly List<StopRecord> _stops;
         private WorkSession _session;
         private bool _running = true;
 
@@ -36,6 +38,8 @@ namespace BlisterPackOutput.Data
                 new HourRow(At(d, 35, 0), At(d, 36, 0), 8200, 26, 0, 9, 5),
                 new HourRow(At(d, 36, 0), At(d, 37, 0), 9300, 31, 1, 10, 6),
             };
+            // 12-01 02:10:20~02:17:20, 7분 정지(다시 운전 중). 정지 사유는 아직 안 넣었다.
+            _stops = new List<StopRecord> { new StopRecord(At(d, 26, 10).AddSeconds(20), At(d, 26, 17).AddSeconds(20)) };
             _session = new WorkSession(_order, "EMP-41872", At(d, 22, 20).AddSeconds(15));
         }
 
@@ -54,6 +58,7 @@ namespace BlisterPackOutput.Data
             DateTime now = DateTime.Now;
             DateTime hourStart = new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0);
             _hourly.Clear();
+            _stops.Clear();
             _hourly.Add(new HourRow(now, hourStart.AddHours(1), 0, 0, 0, 0, 0));   // 첫 시간대는 시작 시각부터
             _session = new WorkSession(order, workerId, now);
             return _session;
@@ -69,13 +74,21 @@ namespace BlisterPackOutput.Data
         {
             bool sampleState = _session != null && _session.Order == _order && _hourly.Count > 1;
             return new ProductionSnapshot(new List<HourRow>(_hourly), _running,
-                sampleState ? SampleSpeed : ProductionRules.NormalSpeed, sampleState ? SampleLowMinutes : 0);
+                sampleState ? SampleSpeed : ProductionRules.NormalSpeed, sampleState ? SampleLowMinutes : 0,
+                new List<StopRecord>(_stops), sampleState ? SampleNow : DateTime.Now);
         }
 
         public void AddDefect(string code, int quantity, string reason)
         {
             int last = _hourly.Count - 1;
             _hourly[last] = _hourly[last].Add(code, quantity);
+        }
+
+        public void AddStopReason(DateTime stopStart, string reason, string detail, string signerId)
+        {
+            int i = _stops.FindIndex(s => s.Start == stopStart);
+            if (i < 0) throw new ArgumentException("정지 기록을 찾을 수 없습니다: " + stopStart);
+            _stops[i] = _stops[i].WithReason(reason, detail, signerId, DateTime.Now);
         }
 
         public bool SubmitResult(ClosingRecord record)

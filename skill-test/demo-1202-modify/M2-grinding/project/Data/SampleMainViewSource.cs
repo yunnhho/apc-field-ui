@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -40,6 +41,7 @@ namespace GrindingBarcode.Data
         private SystemSettings _settings = DefaultSettings();
         private string _password = AdminPassword;
         private int _barrelSeed;
+        private readonly List<ResetRecord> _resetLog = new List<ResetRecord>();
 
         public SampleMainViewSource()
         {
@@ -105,6 +107,16 @@ namespace GrindingBarcode.Data
             if (r.State == EquipState.Offline) return;
             _rows[block][row] = new EquipmentRow(r.Name, EmptySlots(r.Slots.Count), "", 0, 0, 0, EquipState.Idle);
         }
+
+        public void ResetRunning(int block, int row, string reason)
+        {
+            var r = _rows[block][row];
+            if (r.State != EquipState.Run && r.State != EquipState.Stopped) return;
+            _resetLog.Add(new ResetRecord(r.Name, DateTime.Now, reason));
+            Reset(block, row);
+        }
+
+        public IList<ResetRecord> GetResetLog() { return _resetLog.ToArray(); }
 
         public bool CheckAdminPassword(string password) { return password == _password; }
 

@@ -27,6 +27,8 @@ namespace BlisterPackOutput.Views
         private readonly ApcScanBox _worker = new ApcScanBox { ScanOnly = true };
         private readonly ApcButton _close = Button("실적 마감", ApcButtonVariant.Normal, 130);
         private readonly Label _closeReason = Caption("");
+        private readonly ApcButton _stopReason = Button("정지 사유 입력", ApcButtonVariant.Normal, 150);
+        private readonly Label _stopReasonNote = Caption("");
         private readonly ApcJudgePanel _judge = new ApcJudgePanel { Dock = DockStyle.Fill };
         private readonly ApcValueCard _good = Card("양품 (블리스터)", "");
         private readonly ApcValueCard _achieve = Card("달성률", "%");
@@ -83,7 +85,7 @@ namespace BlisterPackOutput.Views
             BuildHourlyColumns();
 
             // Fill 먼저, Top 줄은 화면 아래쪽 것부터
-            Body.Controls.Add(Titled("시간대별 실적", _hourly));
+            Body.Controls.Add(Titled("시간대별 실적", _hourly, _stopReasonNote, _stopReason));
             Body.Controls.Add(Columns(S(110), new Control[] { _sealing, _pocket, _print, _tear, _defects }));
             Body.Controls.Add(Columns(_info.Height, new Control[] { _info }));
             Body.Controls.Add(Row(Caption("불량 유형"), _type, Caption("수량 (블리스터)"), _qty, _register, _registerReason, _correct));
@@ -96,6 +98,7 @@ namespace BlisterPackOutput.Views
             _register.Click += (s, e) => RegisterDefect();
             _correct.Click += (s, e) => CorrectDefect();
             _close.Click += (s, e) => CloseOut();
+            _stopReason.Click += (s, e) => EnterStopReason();
             _qty.ValueChanged += (s, e) => ApplyInput();
             _poll.Tick += (s, e) => Reload();
 
@@ -204,11 +207,26 @@ namespace BlisterPackOutput.Views
             Reload();
         }
 
+        private void EnterStopReason()
+        {
+            if (_phase != Phase.Running || _snap == null) return;
+            ProductionSnapshot now = _source.ReadProduction();
+            IList<StopRecord> pending = now.PendingStops();
+            if (pending.Count == 0) { Reload(); return; }
+            using (var dlg = new StopReasonDialog(pending[0], now.Now, _session.WorkerId))
+            {
+                if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
+                _source.AddStopReason(dlg.StopStart, dlg.Reason, dlg.Detail, dlg.SignerId);
+            }
+            Reload();
+        }
+
         private void CloseOut()
         {
             if (_phase == Phase.Unsent) { Submit(_unsent); return; }
             if (_phase != Phase.Running) return;
             ProductionSnapshot totals = _source.ReadProduction();
+            if (totals.PendingStops().Count > 0) { Reload(); return; }   // 정지 사유가 남았으면 마감하지 않는다
             using (var dlg = new CloseoutDialog(_session.Order, totals, () => _source.ReadProduction().Running))
             {
                 if (dlg.ShowDialog(FindForm()) != DialogResult.OK) return;
@@ -264,17 +282,21 @@ namespace BlisterPackOutput.Views
             bool over = ProductionRules.RateExceeded(_snap.Defects, _snap.Punches);
             bool slow = ProductionRules.SpeedLow(_snap.Speed, _snap.LowSpeedMinutes);
             string slowText = "속도 저하 " + _snap.LowSpeedMinutes + "분째";
+            int pending = _snap.PendingStops().Count;
             if (over)
             {
                 string rate = ProductionRules.RateText(_snap.Defects, _snap.Punches);
-                string second = slow ? slowText : !_snap.Running ? "포장기 정지" : null;
+                string second = pending > 0 ? PendingText(pending) : slow ? slowText : !_snap.Running ? "포장기 정지" : null;
                 string sub = rate + " % (한도 " + ProductionRules.DefectRateLimit.ToString("0.0", Inv) + ")";
                 Judge(StatusKind.Warn, "불량률 경고", second == null ? sub : sub + " · " + second);
             }
+            else if (pending > 0) Judge(StatusKind.Warn, "정지 사유 입력 필요", PendingText(pending) + " · 마감 전 입력");
             else if (slow) Judge(StatusKind.Warn, "속도 저하", "기계 속도 " + _snap.Speed + " 블리스터/분 · " + _snap.LowSpeedMinutes + "분째");
             else if (!_snap.Running) Judge(StatusKind.Stop, "포장기 정지", order.OrderNo + " · 마감 가능");
             else Judge(StatusKind.Run, "생산 중", order.OrderNo + " · " + order.ProductCode);
         }
+
+        private static string PendingText(int count) { return "정지 사유 미입력 " + count + "건"; }
 
         private void Judge(StatusKind status, string text, string sub)
         {
@@ -328,6 +350,7 @@ namespace BlisterPackOutput.Views
             _hourly.Columns.Add("range", "시간대");
             _hourly.Columns.Add("good", "양품(블리스터)");
             _hourly.Columns.Add("defects", "불량 4종 합(블리스터)");
+            _hourly.Columns.Add("stop", "정지(분)");
             _hourly.Columns.Add("rate", "불량률(%)");
             _hourly.Columns.Add("cum", "누계 양품(블리스터)");
             // 짧은 값 열뿐이면 남는 폭을 고르게 나눈다(상태 열은 낱말에 맞춰 스스로 넓어진다)
@@ -338,7 +361,8 @@ namespace BlisterPackOutput.Views
         {
             IList<HourRow> rows = HasNumbers ? _snap.Hourly : new List<HourRow>();
             var text = new List<string>();
-            foreach (HourRow r in rows) text.Add(r.From.Ticks + ":" + r.Punches + ":" + r.Defects + ":" + r.PocketEmpty);
+            IList<StopRecord> pendingStops = HasNumbers ? _snap.PendingStops() : new List<StopRecord>();
+            foreach (HourRow r in rows) text.Add(r.From.Ticks + ":" + r.Punches + ":" + r.Defects + ":" + r.PocketEmpty + ":" + _snap.StopMinutes(r) + ":" + PendingIn(r, pendingStops));
             string signature = string.Join("|", text.ToArray());
             if (signature == _hourlySignature) return;   // 바뀐 게 없으면 표를 다시 그리지 않는다(스크롤·선택 유지)
             _hourlySignature = signature;
@@ -352,8 +376,8 @@ namespace BlisterPackOutput.Views
                 bool over = ProductionRules.RateExceeded(r.Defects, r.Punches);
                 lines.Add(new object[]
                 {
-                    HourStatus(r, over), r.From.ToString("HH:mm") + "~" + r.To.ToString("HH:mm"), N(r.Good), N(r.Defects),
-                    ProductionRules.RateText(r.Defects, r.Punches), N(cumulative)
+                    HourStatus(r, over, PendingIn(r, pendingStops)), r.From.ToString("HH:mm") + "~" + r.To.ToString("HH:mm"), N(r.Good), N(r.Defects),
+                    N(_snap.StopMinutes(r)), ProductionRules.RateText(r.Defects, r.Punches), N(cumulative)
                 });
             }
             for (int i = lines.Count - 1; i >= 0; i--)   // 최근 시간대가 위
@@ -361,17 +385,27 @@ namespace BlisterPackOutput.Views
                 int index = _hourly.Rows.Add(lines[i]);
                 HourRow r = rows[i];
                 if (r.PocketEmpty > 0) Emphasize(_hourly.Rows[index].Cells[1]);
-                if (ProductionRules.RateExceeded(r.Defects, r.Punches)) Emphasize(_hourly.Rows[index].Cells[4]);
+                if (PendingIn(r, pendingStops)) Emphasize(_hourly.Rows[index].Cells[4]);
+                if (ProductionRules.RateExceeded(r.Defects, r.Punches)) Emphasize(_hourly.Rows[index].Cells[5]);
             }
         }
 
-        private static ApcLampValue HourStatus(HourRow r, bool over)
+        /// <summary>그 시간대에 사유 없는 정지(5분 이상)가 걸쳐 있는가.</summary>
+        private bool PendingIn(HourRow r, IList<StopRecord> pending)
         {
-            string pocket = "포켓 빈칸 " + r.PocketEmpty + "건";
-            if (r.PocketEmpty > 0 && over) return new ApcLampValue(StatusKind.Warn, pocket + " · 불량률 초과");
-            if (r.PocketEmpty > 0) return new ApcLampValue(StatusKind.Warn, pocket);
-            if (over) return new ApcLampValue(StatusKind.Warn, "불량률 초과");
-            return new ApcLampValue(StatusKind.Run, "정상");
+            foreach (StopRecord s in pending)
+                if (s.Start < r.To && (s.End ?? _snap.Now) > r.From) return true;
+            return false;
+        }
+
+        private static ApcLampValue HourStatus(HourRow r, bool over, bool stopPending)
+        {
+            var parts = new List<string>();
+            if (r.PocketEmpty > 0) parts.Add("포켓 빈칸 " + r.PocketEmpty + "건");
+            if (over) parts.Add("불량률 초과");
+            if (stopPending) parts.Add("정지 사유 미입력");
+            if (parts.Count == 0) return new ApcLampValue(StatusKind.Run, "정상");
+            return new ApcLampValue(StatusKind.Warn, string.Join(" · ", parts.ToArray()));
         }
 
         private static void Emphasize(DataGridViewCell cell)
@@ -391,11 +425,15 @@ namespace BlisterPackOutput.Views
             _registerReason.Text = reason;
 
             _close.Text = _phase == Phase.Unsent ? "재전송" : "실적 마감";
+            int pending = running && _snap != null ? _snap.PendingStops().Count : 0;
             string closeReason = _phase == Phase.Unsent ? ""
                 : !running ? "진행 중인 작업이 없습니다"
+                : pending > 0 ? PendingText(pending) + " · 시간대별 실적에서 입력"
                 : _snap != null && _snap.Running ? "포장기 운전 중 · 정지 후 마감" : "";
             _close.Enabled = closeReason.Length == 0;
             _closeReason.Text = closeReason;
+            _stopReason.Enabled = pending > 0;
+            _stopReasonNote.Text = pending > 0 ? "" : running ? "사유를 받을 정지 없음 (5분 이상)" : "";
         }
 
         private static string N(long value) { return value.ToString("#,0", Inv); }

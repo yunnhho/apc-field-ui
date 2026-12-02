@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 
 namespace GrindingBarcode.Data
@@ -7,7 +8,14 @@ namespace GrindingBarcode.Data
     {
         public static string Format(int minutes)
         {
-            if (minutes <= 0) return "";
+            return minutes <= 0 ? "" : Hm(minutes);
+        }
+
+        /// <summary>잔여 시간. 0 이하는 "0:00"(빈 칸이 아니다).</summary>
+        public static string FormatRemaining(int minutes) { return Hm(Math.Max(0, minutes)); }
+
+        private static string Hm(int minutes)
+        {
             return (minutes / 60).ToString(CultureInfo.InvariantCulture) + ":" + (minutes % 60).ToString("00", CultureInfo.InvariantCulture);
         }
     }

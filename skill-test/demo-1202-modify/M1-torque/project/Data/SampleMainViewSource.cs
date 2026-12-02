@@ -14,6 +14,9 @@ namespace TorqueSequence.Data
         public string CurrentSerial { get { return SampleSerial; } }
         public string CurrentOperator { get { return "EMP-10231"; } }
 
+        public string ToolNumber { get { return "TL-014"; } }
+        public DateTime ToolCalibrationExpiry { get { return new DateTime(2026, 12, 3); } }
+
         public IList<TightenRecord> LoadRecords(string serial)
         {
             var list = new List<TightenRecord>();
@@ -29,6 +32,7 @@ namespace TorqueSequence.Data
         public void SaveRecord(string serial, string operatorBadge, TightenRecord record) { }
         public void SaveApproval(string serial, int point, string supervisorBadge, string reason) { }
         public void SaveScrap(string serial, int point) { }
+        public void SaveAbort(string serial, string operatorBadge, string supervisorBadge, int donePoints, string reason, DateTime abortTime) { }
 
         public event Action<TightenRecord> ToolReceived { add { } remove { } }
     }

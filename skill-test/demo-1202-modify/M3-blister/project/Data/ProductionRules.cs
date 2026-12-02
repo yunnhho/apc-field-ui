@@ -10,6 +10,9 @@ namespace BlisterPackOutput.Data
         public const int NormalSpeed = 240;            // 블리스터/분
         public const int LowSpeedPercent = 80;         // 정상의 80 % 미만
         public const int LowSpeedMinutes = 10;         // 10분 이상 이어지면 경고(10분 포함)
+        public const int StopReasonMinutes = 5;        // 정지가 5분 이상 이어지면 사유 필요(5분 포함)
+        public const string OtherStopReason = "기타";
+        public static readonly string[] StopReasons = { "자재 교체", "포맷 교체", "설비 고장", "청소", OtherStopReason };
         public const string QaPrefix = "EMP-7";        // QA 사원증
 
         private static readonly Regex OrderCode = new Regex(@"^WO-\d{6}-\d{3}$");

@@ -77,9 +77,32 @@ namespace BlisterPackOutput.Data
     /// </summary>
     internal sealed class ProductionSnapshot
     {
-        public ProductionSnapshot(IList<HourRow> hourly, bool running, int speed, int lowSpeedMinutes)
+        public ProductionSnapshot(IList<HourRow> hourly, bool running, int speed, int lowSpeedMinutes, IList<StopRecord> stops, DateTime now)
         {
-            Hourly = hourly; Running = running; Speed = speed; LowSpeedMinutes = lowSpeedMinutes;
+            Hourly = hourly; Running = running; Speed = speed; LowSpeedMinutes = lowSpeedMinutes; Stops = stops; Now = now;
+        }
+
+        public IList<StopRecord> Stops { get; }     // 포장기 정지 기록(시간 순서). 진행 중인 정지는 End 없음
+        public DateTime Now { get; }                // 읽은 시각 — 진행 중인 정지의 길이 기준
+
+        /// <summary>그 시간대에 포장기가 정지해 있던 분(정수, 내림). 정지 길이에 상관없이 모두 센다.</summary>
+        public int StopMinutes(HourRow row)
+        {
+            double total = 0;
+            foreach (StopRecord s in Stops)
+            {
+                DateTime from = s.Start > row.From ? s.Start : row.From;
+                DateTime end = s.End ?? Now;
+                DateTime to = end < row.To ? end : row.To;
+                if (to > from) total += Math.Floor((to - from).TotalMinutes);
+            }
+            return (int)total;
+        }
+
+        /// <summary>사유를 받아야 하는데 아직 안 받은 정지(오래된 것이 앞).</summary>
+        public IList<StopRecord> PendingStops()
+        {
+            return Stops.Where(s => s.NeedsReason(Now) && !s.HasReason).OrderBy(s => s.Start).ToList();
         }
 
         public IList<HourRow> Hourly { get; }       // 시간 순서(오래된 것이 앞)
@@ -93,6 +116,37 @@ namespace BlisterPackOutput.Data
         public int Tear { get { return Hourly.Sum(r => r.Tear); } }
         public int Defects { get { return Sealing + PocketEmpty + Print + Tear; } }
         public int Good { get { return Punches - Defects; } }
+    }
+
+    /// <summary>포장기 정지 한 건과 정지 사유(전자 서명). 사유를 넣은 기록은 고칠 수 없다(GMP) — 넣으면 새 객체가 된다.</summary>
+    internal sealed class StopRecord
+    {
+        public StopRecord(DateTime start, DateTime? end)
+            : this(start, end, null, null, null, null) { }
+
+        public StopRecord(DateTime start, DateTime? end, string reason, string detail, string signerId, DateTime? signedAt)
+        {
+            Start = start; End = end; Reason = reason; Detail = detail; SignerId = signerId; SignedAt = signedAt;
+        }
+
+        public DateTime Start { get; }
+        public DateTime? End { get; }               // 진행 중이면 null
+        public string Reason { get; }               // 자재 교체 / 포맷 교체 / 설비 고장 / 청소 / 기타. 아직 안 넣었으면 null
+        public string Detail { get; }               // 기타일 때 내용
+        public string SignerId { get; }
+        public DateTime? SignedAt { get; }
+        public bool HasReason { get { return Reason != null; } }
+
+        public TimeSpan Duration(DateTime now) { return (End ?? now) - Start; }
+
+        /// <summary>정지가 5분 이상(5분 포함) 이어졌는가 — 원값(초 단위)으로 비교한다.</summary>
+        public bool NeedsReason(DateTime now) { return Duration(now) >= TimeSpan.FromMinutes(ProductionRules.StopReasonMinutes); }
+
+        public StopRecord WithReason(string reason, string detail, string signerId, DateTime signedAt)
+        {
+            if (HasReason) throw new InvalidOperationException("정지 사유는 한 번 넣으면 고칠 수 없습니다.");
+            return new StopRecord(Start, End, reason, detail, signerId, signedAt);
+        }
     }
 
     /// <summary>SAP 실적 저장 ZPH_PKG_RESULT_S 입력(작업 지시, 배치, 양품, 불량 유형별 수량, 작업자, QA, 시작·마감 일시).</summary>

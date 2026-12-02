@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace BlisterPackOutput.Data
@@ -24,6 +25,9 @@ namespace BlisterPackOutput.Data
 
         /// <summary>수동 불량 입력(D01·D03·D04). 음수 = 정정, 이때 reason 필수. 기록은 지우지 않고 쌓는다(GMP).</summary>
         void AddDefect(string code, int quantity, string reason);
+
+        /// <summary>정지 사유 기록(전자 서명). stopStart로 정지를 찾는다. 이미 사유가 있으면 거부(수정 불가, GMP).</summary>
+        void AddStopReason(DateTime stopStart, string reason, string detail, string signerId);
 
         /// <summary>SAP 실적 저장 ZPH_PKG_RESULT_S. 실패 시 재시도 3회 후 false(미전송). 성공하면 현재 작업을 끝낸다.</summary>
         bool SubmitResult(ClosingRecord record);
