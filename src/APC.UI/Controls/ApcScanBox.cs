@@ -23,8 +23,9 @@ namespace APC.UI.Controls
     /// When input is detected as a scan, the focused field is restored to its value before the burst, the code moves here, and Scanned is raised.
     /// The scan's Enter is swallowed so it does not press the form's default button (AcceptButton).
     /// Feedback happens once after Scanned is handled: success/failure per e.Accepted. A rejected code stays selected in the field so the next scan overwrites it (not cleared).
-    /// A field that is not attached never raises Scanned (plain input field). Typed text + Enter is not Scanned either (scanner-speed input only) —
-    /// if manual entry must be accepted, handle KeyDown Enter separately.
+    /// A field that is not attached never raises Scanned (plain input field).
+    /// Typed entry (AllowTyped, default true): text typed into this field + Enter raises Scanned like a scan (for unreadable labels);
+    /// Enter on an empty field is swallowed and ignored. ScanOnly fields take scans only.
     /// Disabled (Enabled = false, e.g. blocked until an NG is handled): still swallows scans so the scanner's Enter cannot press the focused button,
     /// but rejects them (red flash + alarm sound; Text and Scanned untouched) — unless another enabled scan field on the form takes the code.
     /// With several scan fields on one form (mold + employee badge), attach all and give each an Accepts (which codes it takes):
@@ -73,10 +74,18 @@ namespace APC.UI.Controls
             set { _scanOnly = value; ReadOnly = value; ResetFieldColor(); }
         }
 
+        /// <summary>
+        /// Typed text + Enter in this field raises Scanned like a scan (same Accepted feedback). Default true.
+        /// Empty field: Enter is swallowed and ignored. ScanOnly fields never take typed entry.
+        /// </summary>
+        [System.ComponentModel.DefaultValue(true)]
+        public bool AllowTyped { get; set; }
+
         internal override bool LooksReadOnly { get { return ReadOnly && !_scanOnly; } }
 
         public ApcScanBox()
         {
+            AllowTyped = true;
             ImeMode = ImeMode.Disable;   // 한글 IME 상태에서도 바코드가 자모로 조합되지 않게
             _flashTimer.Tick += (s, e) => { _flashTimer.Stop(); ResetFieldColor(); };
             ApcTheme.Changed += OnThemeChanged;
@@ -157,12 +166,21 @@ namespace APC.UI.Controls
             if (msg == WM_KEYDOWN && wParam == VK_RETURN)
             {
                 string code = _detector.Feed(ScanDetector.Terminator, timeMs);
-                if (code == null) return false;
+                if (code == null) return TypedEntry(focused);
                 // KEYDOWN을 삼키면 TranslateMessage가 생략돼 WM_CHAR '\r'은 만들어지지 않는다.
                 OnScanned(code, focused);
                 return true;
             }
             return false;
+        }
+
+        /// <summary>Human Enter in this field: true = swallowed (typed code received, or empty field ignored).</summary>
+        private bool TypedEntry(TextBoxBase focused)
+        {
+            if (!AllowTyped || focused != this || ReadOnly || !Enabled) return false;
+            string code = Text.Trim();
+            if (code.Length > 0) Receive(code);
+            return true;
         }
 
         private void Snapshot(TextBoxBase box)

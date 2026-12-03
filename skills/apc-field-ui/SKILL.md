@@ -109,7 +109,7 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
   - Only attached boxes raise `Scanned` — screen: `OnHandleCreated` + `FindForm()`; dialog: `Attach(this)` in the constructor.
   - Several scan fields in one form (mold + badge): attach all and give each `Accepts` (`_badge.Accepts = c => c.StartsWith("EMP-")`) — a code goes to the box that accepts it whatever has focus, so never route by prefix yourself. A code no box accepts lands in the focused box (else the first attached) for you to reject.
   - Move `Focus()` to the next empty box in `Scanned`.
-  - A box that must hold only a scanned value (badge, label): `ScanOnly = true` — no typing or editing; never compare "scanned value = box text" yourself. Typed text + Enter is not a scan (`Scanned` does not fire).
+  - Typed text + Enter in a scan box also raises `Scanned` (unreadable label; `AllowTyped`, default true) — so no confirm button beside a scan box. A box that must hold only a scanned value (badge, label): `ScanOnly = true` — no typing or editing, no typed entry; never compare "scanned value = box text" yourself.
   - A rejected code (`Accepted = false`) stays selected and the next scan replaces it — do not clear it.
 - **Table status column**: `ApcLampColumn` (header "상태"). For short status words (가동·대기·전송됨) use `ApcLampValue` (lamp + word in one cell) and no separate text column; the column widens itself to the word (do not set `Width`). Otherwise the lamp must also be readable from a text column in the same row, headed "판정" or "내용".
 - **Row actions** (send, reset): no drawn buttons — `ApcIconColumn`. In `CellClick`, ignore when `ApcIconColumn.IsEnabled(cell)` is false.

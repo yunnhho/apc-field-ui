@@ -57,6 +57,7 @@ namespace APC.UI.Checks
 
             CheckScanRouting();
             CheckScanOnly();
+            CheckTypedEntry();
 
             // #7 내용은 창을 꽉 채우고(1px 테두리만), 가장자리 리사이즈는 그 위를 덮은 자식 컨트롤에서도 된다
             using (var f = new ApcForm { ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(-32000, -32000), Size = new Size(800, 600) })
@@ -92,6 +93,34 @@ namespace APC.UI.Checks
                 ScanChars(box, "EMP-40001", 60000, 10, null);
                 box.Process(WM_KEYDOWN, VK_RETURN, 60100, box);
                 Check(got == "EMP-40001" && box.Text == "EMP-40001", "scan only: scan still fills the box (" + got + ")");
+            }
+        }
+
+        /// <summary>손 입력: 칸에 친 글자 + Enter도 Scanned(바코드 훼손 대비). 빈 칸 Enter는 삼키고 무시, ScanOnly·AllowTyped=false는 안 받음.</summary>
+        private static void CheckTypedEntry()
+        {
+            using (var box = new ApcScanBox())
+            {
+                string got = null;
+                box.Scanned += (s, e) => { got = e.Code; e.Accepted = e.Code.StartsWith("LOT-"); };
+                box.Text = " LOT-0009 ";
+                Check(box.Process(WM_KEYDOWN, VK_RETURN, 70000, box) && got == "LOT-0009", "typed: text + Enter raises Scanned, trimmed (" + got + ")");
+                Check(box.LastFlashSuccess == true, "typed: accepted feedback like a scan");
+                got = null; box.Text = "X";
+                box.Process(WM_KEYDOWN, VK_RETURN, 71000, box);
+                Check(got == "X" && box.LastFlashSuccess == false, "typed: short code goes to the app, which rejects it");
+                got = null; box.Text = "  ";
+                Check(box.Process(WM_KEYDOWN, VK_RETURN, 72000, box) && got == null, "typed: empty Enter swallowed, no Scanned");
+                box.Text = "LOT-0010";
+                Check(!box.Process(WM_KEYDOWN, VK_RETURN, 73000, null) && got == null, "typed: Enter in another field ignored");
+                box.AllowTyped = false;
+                Check(!box.Process(WM_KEYDOWN, VK_RETURN, 74000, box) && got == null, "typed: AllowTyped=false keeps scan-only behaviour");
+            }
+            using (var only = new ApcScanBox { ScanOnly = true, Text = "EMP-1" })
+            {
+                bool fired = false;
+                only.Scanned += (s, e) => fired = true;
+                Check(!only.Process(WM_KEYDOWN, VK_RETURN, 75000, only) && !fired, "typed: ScanOnly box takes no typed entry");
             }
         }
 
