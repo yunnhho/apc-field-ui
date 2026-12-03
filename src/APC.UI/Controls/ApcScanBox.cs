@@ -65,7 +65,7 @@ namespace APC.UI.Controls
 
         /// <summary>
         /// Scan-only field: cannot be typed, edited or pasted into (ReadOnly). Looks like a normal input field (white) — it reads as a place to scan.
-        /// Use for fields that "accept scanned values only", such as employee badges and labels. Text is the scanned value.
+        /// Use only when the requirement forbids typing a value (scan-only labels). Employee badges stay normal scan fields so a badge number can be typed. Text is the scanned value.
         /// </summary>
         [System.ComponentModel.DefaultValue(false)]
         public bool ScanOnly

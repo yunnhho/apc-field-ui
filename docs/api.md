@@ -239,7 +239,7 @@ Barcode input field. After Attach(form) it receives scans wherever focus is on t
 - `ApcScanBox()`
 - `Predicate<string> Accepts { get; set; }` — Whether this field takes the code (e.g. c => c.StartsWith("EMP-")). Give one per field when a form has two or more scan fields — a code the focused field does not accept moves to the field on the same form whose Accepts takes it, and that field raises Scanned. null = takes every code that arrives here, but does not take over codes other fields refused (set Accepts for that).
 - `bool AllowTyped { get; set; }` — Typed text + Enter in this field raises Scanned like a scan (same Accepted feedback). Default true. Empty field: Enter is swallowed and ignored. ScanOnly fields never take typed entry.
-- `bool ScanOnly { get; set; }` — Scan-only field: cannot be typed, edited or pasted into (ReadOnly). Looks like a normal input field (white) — it reads as a place to scan. Use for fields that "accept scanned values only", such as employee badges and labels. Text is the scanned value.
+- `bool ScanOnly { get; set; }` — Scan-only field: cannot be typed, edited or pasted into (ReadOnly). Looks like a normal input field (white) — it reads as a place to scan. Use only when the requirement forbids typing a value (scan-only labels). Employee badges stay normal scan fields so a badge number can be typed. Text is the scanned value.
 - `const int FlashMs`
 - `event EventHandler<ScanEventArgs> Scanned`
 - `void Attach(Form host)` — Starts receiving scans on this form. A screen (UserControl) has no form yet in its constructor, so call it from the screen's OnHandleCreated via FindForm(): var f = FindForm(); if (f != null) _scan.Attach(f); A dialog (ApcForm) is the form itself, so call _scan.Attach(this) in its constructor.
