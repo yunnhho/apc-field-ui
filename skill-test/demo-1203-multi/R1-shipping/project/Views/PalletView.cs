@@ -16,7 +16,7 @@ namespace ShipPalletCheck.Views
     internal sealed class PalletView : ShipScreen
     {
         private const int ScalePollMs = 1000;
-        private const int TableRows = 5;
+        private const int TableRows = 8;   // 한 팔레트에 품번 최대 8개, 한 지시의 팔레트도 같은 칸 수로 맞춘다
         private readonly ApcJudgePanel _judge = new ApcJudgePanel { Dock = DockStyle.Fill, Text = "READY", Margin = new Padding(0, 0, S(12), 0) };
         private readonly ApcValueCard _calc = Card("계산 중량", "kg");
         private readonly ApcValueCard _measured = Card("실측 중량", "kg");
@@ -59,7 +59,7 @@ namespace ShipPalletCheck.Views
             Reload();
 
             int tableHeight = TitledHeight(ApcGrid.HeightForRows(TableRows));
-            Body.Controls.Add(Titled("적재 현황 · 아래 줄이 1단, 번호는 적재 순서", _board,
+            Body.Controls.Add(Titled("적재 현황 · 번호는 적재 순서", _board,
                 Legend()));
             Body.Controls.Add(Columns(tableHeight, new Control[] { Titled("품번별 적재", _parts), Titled("이 지시의 팔레트", _pallets) }, new[] { 40f, 60f }));
             Body.Controls.Add(Row(_strip, _close, _closeReason));

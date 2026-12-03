@@ -15,7 +15,7 @@ namespace CrimpCellOps.Views
     {
         private const int WireRow = 1, TerminalRow = 2, ApplicatorRow = 3, BadgeRow = 4, CheckCount = 4;
         private static readonly string[] RowNames = { "작업 지시", "전선 릴", "단자 릴", "어플리케이터", "작업자 사원증" };
-        private const int ScanWidth = 300, ButtonWidth = 170, CaptionWidth = 150;
+        private const int ScanWidth = 300, ButtonWidth = 170, CaptionWidth = 150, ScanRowPitch = 46;
 
         private sealed class Check
         {
@@ -78,12 +78,13 @@ namespace CrimpCellOps.Views
             var infoRow = Columns(S(130) + S(40), new Control[] { _target, lifePanel }, new[] { 50f, 50f });
             var stripRow = Columns(_strip.Height, new Control[] { _strip });
 
-            Body.Controls.Add(_grid);
-            Body.Controls.Add(ScanRow("작업자 사원증", _badgeScan));
-            Body.Controls.Add(ScanRow("어플리케이터", _applicatorScan));
-            Body.Controls.Add(ScanRow("단자 릴", _terminalScan));
-            Body.Controls.Add(ScanRow("전선 릴", _wireScan));
-            Body.Controls.Add(ScanRow("작업 지시", _orderScan));
+            var scanPanel = new Panel { Dock = DockStyle.Fill };
+            scanPanel.Controls.Add(ScanRow("작업자 사원증", _badgeScan));
+            scanPanel.Controls.Add(ScanRow("어플리케이터", _applicatorScan));
+            scanPanel.Controls.Add(ScanRow("단자 릴", _terminalScan));
+            scanPanel.Controls.Add(ScanRow("전선 릴", _wireScan));
+            scanPanel.Controls.Add(ScanRow("작업 지시", _orderScan));
+            Body.Controls.Add(Columns(TitledHeight(S(ScanRowPitch) * RowNames.Length), new Control[] { Titled("스캔", scanPanel), Titled("투입 확인", _grid) }, new[] { 35f, 65f }));
             Body.Controls.Add(infoRow);
             Body.Controls.Add(stripRow);
             Body.Controls.Add(Row(_start, _startReason));

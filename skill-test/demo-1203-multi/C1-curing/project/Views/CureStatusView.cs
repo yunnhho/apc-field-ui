@@ -69,7 +69,7 @@ namespace TireCureOps.Views
             // Top 도킹은 나중에 Add한 것이 위 → 배치도·상세(Fill) 먼저, 그다음 아래 줄부터
             Body.Controls.Add(FillColumns(new Control[] { Titled("가류기 배치 · 1열 CP-01~08 · 2열 CP-09~16", _board, legend), _detailTitled },
                 new[] { 50f, 50f }));
-            Body.Controls.Add(Columns(S(100), new Control[] { _run, _idle, _fault, _mold, _today }));
+            Body.Controls.Add(Columns(S(120), new Control[] { _run, _idle, _fault, _mold, _today }));
             Body.Controls.Add(Row(_hold, _holdReason));
             Body.Controls.Add(Columns(S(88), new Control[] { _judge }));
 
@@ -103,6 +103,8 @@ namespace TireCureOps.Views
                 else if (st == PressState.MoldChange) mold++;
                 else { fault++; faults.Add(p.Name + " " + CureRules.AnomalyKind(p)); }
             }
+            _run.Footer = _idle.Footer = _fault.Footer = _mold.Footer = "전체 " + presses.Count + "대 중";
+            _today.Footer = "오늘 누적";
             _run.Value = run.ToString(); _idle.Value = idle.ToString(); _mold.Value = mold.ToString();
             _fault.Value = fault.ToString();
             _fault.ValueStatus = fault > 0 ? StatusKind.Alarm : (StatusKind?)null;   // 집계라 테두리 없이 글자색만
