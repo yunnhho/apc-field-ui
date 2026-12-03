@@ -29,7 +29,7 @@
 | `1202-modify-M2-grinding` | 연마 공정 바코드 | 잔여 열, 운전 중 초기화 비밀번호·사유 dialog (원본 1201-fa G1) |
 | `1202-modify-M3-blister` | PTP 포장 실적 | 정지 사유 dialog, 정지(분) 열 (원본 1201 high R2) |
 
-`project/`는 수정 뒤 상태다. 수정 전 소스는 커밋 `3c9b672`의 `skill-test/demo-1202-modify/*/project` 또는 그 기준이 된 시연에 있다.
+`project/`는 수정 뒤 상태다. 수정 전 소스는 표의 원본 시연에 있다(커밋 `3c9b672`의 `skill-test/` 아래). 수정 전 화면은 `out-before/`.
 
 ## 남은 문제 (`open-issues/`)
 
