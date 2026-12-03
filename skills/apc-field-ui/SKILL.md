@@ -12,13 +12,13 @@ Screens are built with the **APC.UI library**. Repository: `C:\apc-field-ui` (Gi
 Deliverable: **one main screen + dialogs if requested**, filled with sample data, plus a **data interface** for later wiring. Do not write real PLC/DB/serial code.
 All on-screen text is Korean. Write your final report to the user in Korean.
 
-Reference files (read only when the case applies):
+**Always read [references/standards.md](references/standards.md)** before writing screen code and again at the PNG review — values and text, screen hierarchy, operator flow, status colors, sample data.
+
+Other reference files (read only when the case applies):
 - [references/setup.md](references/setup.md) — the work folder already has a csproj
 - [references/dialog.md](references/dialog.md) — creating or changing a dialog
 - [references/assets.md](references/assets.md) — a new SVG image is needed
 - [references/troubleshooting.md](references/troubleshooting.md) — build, render or run fails
-- [references/standards.md](references/standards.md) — always: before writing screen code and at the PNG review
-
 ## 1. Inputs
 
 | Required | Optional |
@@ -65,7 +65,9 @@ Layout is constructor code only (no designer files). Scale sizes: `S(px)` in a s
 - `SectionTitle()` / `Caption()` added directly to `Body` need `Dock = DockStyle.Top` (otherwise they overlap the row above). Inside `Row()`, leave them.
 - **Section title + table/chart** = one `Titled(title, content[, buttons…])` cell placed in a `Columns()` cell or as the `Body` Fill. Title-row buttons go here too — never put `SectionTitle` and a button together in `Row()`. Two list tables side by side filling the remaining height: `FillColumns(...)`. Do not hand-build a TableLayoutPanel.
 - **Fixed-height `Titled` cell**: `Columns(TitledHeight(ApcGrid.HeightForRows(n)), cells)` — `TitledHeight(content[, hasTools])` adds the title row and gap. Never measure the title row yourself.
-- **Fixed-count table that must fill a Fill cell** (10 bolt results beside a diagram, 8 steps): `grid.FillRows = true` — rows share the height. Never compute row heights in `Resize`, never pad a fixed list with fake rows. Rows stop at `ApcGrid.MaxFillRowFactor` (2) × the default row height, so a short table (5–6 materials, 5 floors, Bin top 5) as a Fill cell leaves an empty area under its last row (render notes it) — put it in a `Columns()` row above, or transpose it (see below), and give the height to something else.
+- **Fixed-count table that must fill a Fill cell** (10 bolt results beside a diagram, 8 steps): `grid.FillRows = true` — rows share the height.
+  - Never compute row heights in `Resize`, never pad a fixed list with fake rows.
+  - Rows stop at `ApcGrid.MaxFillRowFactor` (2) × the default row height, so a short table (5–6 materials, Bin top 5) as a Fill cell leaves an empty area under its last row (render notes it) — put it in a `Columns()` row above, or transpose it (see below), and give the height to something else.
 - **Several tables**: fixed-count tables (checklist, 12 cart slots, Bin top 5) get a fixed height via `ApcGrid.HeightForRows(n)`; only one list table fills the remaining height. Do not put a fixed table beside the Fill list table (the shorter one leaves a gap) — put it in a `Columns()` row above. Other cells in that row match its height.
 - **Fixed tables with different row counts in one row** (Hard Bin 8 beside Soft Bin 5): give every cell the taller table's `TitledHeight(ApcGrid.HeightForRows(max))` and leave the shorter table's empty rows — never fill the gap with a card or `ApcNoticeBar`. A table with few categories and short values can instead be transposed (categories as columns, 2–3 rows).
 - A fixed-height table/chart stacked in `Body` outside `Columns()` is still wrapped: `Columns(S(height), new Control[] { grid })` (a bare Add overlaps or loses the bottom gap).
@@ -117,16 +119,21 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
   - Fill colors `ApcTheme.Status(kind)`; text on a status fill `ApcTheme.TextOn(kind)` — never black on a dark fill. `ApcTheme.StatusText(kind)` is only for colored text on a white/panel background.
   - Theme font only; meaning carried by color gets an `ApcStatusLegend` or text.
   - Placement: repeated items (bolts, cells, tanks, stations) get their bounds from `ApcLayout.Slots(area, cols, rows, fill, square)` in `OnResize` — evenly spaced, sized as a share of the area (`fill` 0.5~0.7). No fixed px item sizes, no `Math.Min(Px(64), …)` caps, no hand-picked `W * .46` positions. Items on the edge of an outline (bolts around a cover) = `Slots` over the outline's client area; connectors (pipes, arrows) are placed from the slot centers.
-  - Layers: a fill inside a frame (tank level, progress) and items drawn on an outline (bolts on a part) are children of the frame/outline `Panel`, not siblings. Lines that cross bars, cells or boxes are textless `Label`s, `BringToFront()`/`SendToBack()` as needed — render allows those to overlap: thin lines (current time, ticks, alarm level) at most 6 px, pipes/connectors at most 24 px thick and at least 5× as long. Draw one continuous pipe under the valves/pumps; never split a bar or pipe to dodge a crossing.
+  - Layers: a fill inside a frame (tank level, progress) and items drawn on an outline (bolts on a part) are children of the frame/outline `Panel`, not siblings.
+  - Crossing lines are textless `Label`s, `BringToFront()`/`SendToBack()` as needed. Render allows them to overlap: thin lines (current time, ticks, alarm level) at most 6 px; pipes/connectors at most 24 px thick and at least 5× as long.
+  - Draw one continuous pipe under the valves/pumps; never split a bar or pipe to dodge a crossing.
   - Legend on the title row: `Titled("...", content, legend)` (no `Dock` on the legend).
   - Two judged values in one caption (tank "91 % · 55.0 ℃"): one Label per value, each colored by its own verdict — never one color for the whole line.
 - **Confirm**: irreversible actions `ApcDialog.Confirm(this, "...")` (red); safe ones like save `ApcDialog.Confirm(this, "...", "저장", ApcButtonVariant.Primary)`.
-- **Warnings use the warning box**: input errors and operation warnings (reversed period, empty LOT, wrong/duplicate scan, job already running …) use `ApcDialog.Warn(FindForm(), "...")` even on the main screen (`this` inside a dialog). During a scan event, show it via `BeginInvoke` after handling (`ProductionView.WarnAfterScan`). Notices with nothing wrong (connection result, done) use `ApcDialog.Alert`. Equipment faults and NG show through on-screen lamps/tiles/judge panel (no bottom alarm strip).
+- **Warnings**:
+  - Input errors and operation warnings (reversed period, empty LOT, wrong/duplicate scan, job already running …) use `ApcDialog.Warn(FindForm(), "...")` even on the main screen (`this` inside a dialog). During a scan event, show it via `BeginInvoke` after handling (`ProductionView.WarnAfterScan`).
+  - Notices with nothing wrong (connection result, done) use `ApcDialog.Alert`.
+  - Equipment faults and NG show through on-screen lamps/tiles/judge panel (no bottom alarm strip).
 - State = `StatusKind` (Run/Warn/Alarm/Stop/Info). The theme owns the colors.
 
 ## 4-1. Detail standards
 
-Read [references/standards.md](references/standards.md) before writing screen code — values and text (title, date, decimals, limits, units), screen hierarchy, operator flow, status colors, sample data. Confirmed by the user; a requirement file overrides.
+In [references/standards.md](references/standards.md) (read it before writing screen code). Confirmed by the user; a requirement file overrides.
 
 ## 5. Data interface
 
@@ -139,6 +146,8 @@ Copy this list into your response and tick each item. On failure, fix and redo f
 ```
 - [ ] verify.sh: build warnings 0, errors 0, every type 점검 0건
 - [ ] PNG review against standards.md (yes/no each):
+  - [ ] Values and text — decimals, empty values, limit wording, units as in standards.md?
+  - [ ] Status colors — each state mapped as in standards.md?
   - [ ] Screen hierarchy — judge panel top row at S(140)/S(88), cause readable as text, no box bigger than its content?
   - [ ] Operator flow walked for the normal and each NG/block case?
   - [ ] Blocked actions cannot be unlocked by changing a combo/field?
