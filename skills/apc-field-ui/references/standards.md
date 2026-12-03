@@ -56,7 +56,7 @@ Render cannot check these — walk it yourself before the PNG review.
 
 - Write the main task as steps — "look at X → scan/press Y → see Z → next" — for the normal case and for each NG/reject/block case. Each step's control sits next to the previous step's result; no step sends the eye or mouse across the screen and back.
 - After NG, reject or a block, the screen says the next action and what releases the block (panel `SubText` or the disabled button's reason), and the control for that action is enabled right there ("거부품 빼기" → `[거부품 뺐음]` beside the scan field).
-- The scan/input field shows whether it accepts input now: disabled with its reason while blocked, enabled and focused when waiting.
+- The scan/input field shows whether it accepts input now: disabled with its reason while blocked (a disabled `ApcScanBox` still swallows scans and rejects them — the scanner Enter cannot press a button), enabled and focused when waiting.
 - Acting on a picked item (tile, row, valve, process): double-click on the item opens the same dialog as the button, and the picked item is marked where the operator picked it (diagram and table alike).
 - A list that collects input for the next action (carts for a new batch) belongs to that action, next to its scan field — never shared with a running unit's list.
 - Dialogs that block confirm name every unmet condition, not only the first ("투입 7/12 · 거부품 빼기").
