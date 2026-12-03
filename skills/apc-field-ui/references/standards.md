@@ -1,6 +1,6 @@
 # Detail standards (confirmed by the user; a requirement file overrides)
 
-Read before writing screen code and again at the PNG review (SKILL.md step 6).
+Read before writing screen code and again at the PNG review (SKILL.md section 6).
 
 ## Values and text
 

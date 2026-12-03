@@ -1,8 +1,10 @@
 ---
 name: apc-field-ui
-description: Builds and modifies APCSOFT field-PC program screens and dialogs in WinForms (.NET Framework 4.x) with the APC.UI library, then verifies them with an MSBuild build and render layout checks. Use when building or modifying an APCSOFT field PC program screen — 현장 PC 프로그램, MES·스마트팩토리 현장 화면, 설비 모니터링, 라인별/센서 모니터링, OEE·가동률, SPC, 수율·불량, LOT·바코드 스캔, 트래킹(Track-in/out), 체결, 작업 시작·실적·불량 입력, 공정 설비 프로그램(Failure Analysis 등), 새 화면·새 프로젝트, 기존 APC.UI 화면 수정·dialog 추가, APC.UI, ApcForm, ApcGrid. Not for WPF, web, or .NET 6/8 projects.
+description: Builds and modifies APCSOFT field-PC program screens and dialogs in WinForms (.NET Framework 4.x) with the APC.UI library, then verifies them with an MSBuild build and render layout checks. Use when building or modifying an APCSOFT field PC program screen — 현장 PC 프로그램, MES·스마트팩토리 현장 화면, 설비 모니터링, 라인별/센서 모니터링, OEE·가동률 화면, SPC 관리도 화면, 수율·불량 화면, LOT·바코드 스캔, 트래킹(Track-in/out), 체결, 작업 시작·실적·불량 입력, 공정 설비 프로그램(Failure Analysis 등), 새 화면·새 프로젝트, 기존 APC.UI 화면 수정·dialog(다이얼로그·팝업·설정 창) 추가, APC.UI, ApcForm, ApcGrid. Not for WPF, web, or .NET 6/8 projects.
 compatibility: Windows + Git Bash, .NET Framework 4.x WinForms, Visual Studio or Build Tools MSBuild, APC.UI repository cloned and built locally; Node.js only when new SVG assets are needed.
 ---
+
+<!-- Source copy: tools/install-skill.sh replaces C:\apc-field-ui and /c/apc-field-ui with the real repository path. -->
 
 # APC field UI screens
 
@@ -132,10 +134,6 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
   - Equipment faults and NG show through on-screen lamps/tiles/judge panel (no bottom alarm strip).
 - State = `StatusKind` (Run/Warn/Alarm/Stop/Info). The theme owns the colors.
 
-## 4-1. Detail standards
-
-In [references/standards.md](references/standards.md) (read it before writing screen code). Confirmed by the user; a requirement file overrides.
-
 ## 5. Data interface
 
 The main screen depends only on `Data/IMainViewSource`; `Data/SampleMainViewSource` supplies samples. Adapt its methods and row models to the screen. Keep a **parameterless constructor** on the screen (uses samples) — render needs it. Dialogs receive values from the main screen and have no interface of their own. Sample values agree (alarm limit = settings table = chart reference line, last trend point = current value).
@@ -154,16 +152,16 @@ Copy this list into your response and tick each item. On failure, fix and redo f
   - [ ] Blocked actions cannot be unlocked by changing a combo/field?
   - [ ] No empty area beside/below a table or chart, no lopsided row?
   - [ ] Units and lamp/tile status readable as text?
-  - [ ] Sample values agree (step 5)?
+  - [ ] Sample values agree (section 5)?
 - [ ] Report: PNG paths, 점검 0건, build warnings 0
-- [ ] 확인 질문 section (step 4)
+- [ ] 확인 질문 section (6-4)
 ```
 
 1. **Build + render + checks** in one command:
    `bash /c/apc-field-ui/tools/verify.sh <sln> bin/Debug/<App>.exe <customer> <PNG folder> MainForm <Dialog1> <Dialog2>…`
-   - Type names are class names only. With a capture, append `--compare <capture.png>` (shown beside the first type).
-   - Fix every `점검:` line and build warning, rerun until the `== 완료` line. `참고:` lines do not count but are judged by standards.md "Sample data". Render owns the check list.
-2. **Open the PNGs** and check what the tool cannot: all of standards.md, step 5 consistency, status readable as text not just color. Fix and go back to 1.
+   - Type names are class names only. Existing project: only the types you created or changed (setup.md "Existing project"). With a capture, append `--compare <capture.png>` (shown beside the first type).
+   - Fix every `점검:` line and build warning, rerun until the `== 완료` line. If the same `점검:` line survives 3 fixes, stop and report it as a 확인 질문 (배치). `참고:` lines do not count but are judged by standards.md "Sample data". Render owns the check list.
+2. **Open the PNGs** and check what the tool cannot: all of standards.md, section 5 consistency, status readable as text not just color. Fix and go back to 1.
 3. **Report** (in Korean): PNG paths, last `점검 0건`, build warnings 0. Keep limits you chose as constants next to the judge function.
 4. **확인 질문** — after the first build, turn every choice you made yourself (not from the requirement) into a question, in its own report section with these sub-headings:
    - **정한 기준값**: limits, warning start, boundary inclusion, decimals the requirement did not give.
@@ -171,7 +169,7 @@ Copy this list into your response and tick each item. On failure, fix and redo f
    - **배치**: where two rules conflicted or no example existed and you picked a layout.
    - **데이터 모양**: things you invented — barcode/label format, reason lists, approver IDs, which fields the data source supplies.
 
-   Each item is "A로 했습니다. B로 할까요?" ("전처리 관리 범위를 베이스와 같게(21.0~25.0 ℃) 했습니다. 부스별로 따로 둘까요?"). At most 8, blocking and verdict rules first; merge minor ones. If an ask-user tool is available, ask the top 4 with it (first option = what you built) and list the rest. Apply the answers and go back to step 1.
+   Each item is "A로 했습니다. B로 할까요?" ("전처리 관리 범위를 베이스와 같게(21.0~25.0 ℃) 했습니다. 부스별로 따로 둘까요?"). At most 8, blocking and verdict rules first; merge minor ones. If an ask-user tool is available, ask the top 4 with it (first option = what you built) and list the rest. Apply the answers and go back to 6-1.
 
 ## Never
 
