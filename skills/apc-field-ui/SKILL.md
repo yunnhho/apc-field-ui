@@ -95,6 +95,7 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
 | Name-value of the current target (process, unit, Lot ID, product, recipe) | `ApcInfoStrip`. Inside `Row()`: `Dock = None` + `Width` ≥ `PreferredWidth` (set values first) |
 | Trend chart / status lamp | `ApcTrendChart` (`YMin = 0` for values that cannot go negative: F0, counts) / `ApcLamp` |
 | Value bar on a scale — weighing progress with a tolerance band, cycle time per process against takt, fill level | `ApcBar` — see "Value bars" below |
+| Numbered cell of a slot diagram (pallet layer, kiln car, jig position) — big order number + one line (product code, "다음 자리") | `ApcSlotCell` (`Text` = number, `SubText`, `Status`: empty Stop, filled Run, next Warn). Number grows with the cell; bounds from `ApcLayout.Slots` |
 | Settings group (instead of GroupBox) | `ApcGroup` |
 | Tabs (unit group / line switch, instead of TabControl) | `ApcTabStrip` — never fake it with several `ApcButton`s. Top row of body `Row(tabs, ...)` (`FailureAnalysisView`) |
 
@@ -114,10 +115,10 @@ Read [references/dialog.md](references/dialog.md). Gist: inherit `ApcForm`, cons
 - **Two-value card** (temperature + humidity): main value `Value`, second value `Footer`. `Status` = the worse one; per-item colors `ValueStatus` / `FooterStatus` (omit them and a normal value shows in warning color). Two or more footer values → `SetFooterParts`. Side-by-side cards share one height.
 - Text values without a verdict (Lot ID, recipe) go in `ApcInfoStrip`, not `ApcValueCard` (the card bottom stays empty).
 - **No standard controls**: no `Button`/`TextBox`/`CheckBox`/`RadioButton`/`ComboBox`/`NumericUpDown`/`DateTimePicker`/`DataGridView`/`TabControl`/`Form`, and no `Control` subclasses drawing their own cards/tiles/charts. Standard ones allowed: `Label` and layout `Panel`/`FlowLayoutPanel`/`TableLayoutPanel`. If an element is missing from the table, do not build it — tell the user.
-- **Label assembly (allowed)**: a screen shape no control covers (gantt/timeline bars, cell map, step track; not value bars — `ApcBar`) may be assembled from standard `Label`s placed inside a `Panel`. Not for things a control already does (buttons, inputs, tables, cards). Name the assembled part in the report's 확인 질문 (배치).
+- **Label assembly (allowed)**: a screen shape no control covers (gantt/timeline bars, cell map, step track; not value bars — `ApcBar`; not numbered slot cells — `ApcSlotCell`) may be assembled from standard `Label`s placed inside a `Panel`. Not for things a control already does (buttons, inputs, tables, cards). Name the assembled part in the report's 확인 질문 (배치).
   - Position/size computed, no `OnPaint`/`Graphics` drawing — a `Panel` subclass that only places Labels (`GanttBoard : Panel`) is fine.
   - Fill colors `ApcTheme.Status(kind)`; text on a status fill `ApcTheme.TextOn(kind)` — never black on a dark fill. `ApcTheme.StatusText(kind)` is only for colored text on a white/panel background.
-  - Theme font only; meaning carried by color gets an `ApcStatusLegend` or text.
+  - Theme font only (a number that must grow with its cell is an `ApcSlotCell`, which may sit inside the assembled `Panel`); meaning carried by color gets an `ApcStatusLegend` or text.
   - Placement: repeated items (bolts, cells, tanks, stations) get their bounds from `ApcLayout.Slots(area, cols, rows, fill, square)` in `OnResize` — evenly spaced, sized as a share of the area (`fill` 0.5~0.7). No fixed px item sizes, no `Math.Min(Px(64), …)` caps, no hand-picked `W * .46` positions. Items on the edge of an outline (bolts around a cover) = `Slots` over the outline's client area; connectors (pipes, arrows) are placed from the slot centers.
   - Layers: a fill inside a frame (tank level, progress) and items drawn on an outline (bolts on a part) are children of the frame/outline `Panel`, not siblings.
   - Crossing lines are textless `Label`s, `BringToFront()`/`SendToBack()` as needed. Render allows them to overlap: thin lines (current time, ticks, alarm level) at most 6 px; pipes/connectors at most 24 px thick and at least 5× as long.
