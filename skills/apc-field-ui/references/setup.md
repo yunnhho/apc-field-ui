@@ -9,4 +9,10 @@ Follow the one row matching the work folder.
 | SDK-style (`<Project Sdk=`), net6/8, WPF, web | **Stop.** Tell the user APC.UI supports only .NET Framework 4.x WinForms |
 
 - If the customer's theme is not in the repository, the script prints `알림: ... themes/default 를 복사했습니다` — relay it to the user.
-- Follow **that project's** `LangVersion`/`TargetFrameworkVersion` (v4.x → C# 7.3, SKILL.md step 2).
+- Follow **that project's** `LangVersion`/`TargetFrameworkVersion` (v4.x → C# 7.3, SKILL.md section 2).
+
+## Existing project
+
+- Before `--into-existing` or any edit, run `git status` in the project. Uncommitted changes → tell the user and wait before changing files.
+- New screens and dialogs follow the project's own form structure; `MainView`/`IMainViewSource`/`MainForm` exist only in `new-project.sh` projects.
+- verify.sh renders by calling each type's parameterless constructor. Pass only the types you created or changed — never the customer's own forms. If a constructor you pass opens a port, PLC or DB, do not render it; ask the user.
