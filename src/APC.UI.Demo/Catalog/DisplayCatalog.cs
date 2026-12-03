@@ -39,6 +39,14 @@ namespace APC.UI.Demo.Catalog
             Body.Controls.Add(Columns(S(200), new Control[] { WeighBars(), CycleBars() }, new[] { 50f, 50f }));
             Body.Controls.Add(Row(Caption("값 막대 (ApcBar): 허용 띠(경계선은 채움 위)·기준선·끝에 값 — 여러 개는 같은 눈금 + ApcLayout.Slots")));
 
+            var slots = Flow();
+            slots.Controls.Add(new ApcSlotCell { Size = new Size(S(240), S(160)), Text = "1", SubText = "AL23A", Status = StatusKind.Run });
+            slots.Controls.Add(new ApcSlotCell { Size = new Size(S(240), S(160)), Text = "2", SubText = "다음 자리", Status = StatusKind.Warn });
+            slots.Controls.Add(new ApcSlotCell { Size = new Size(S(240), S(160)), Text = "3", SubText = "빈 자리" });
+            slots.Controls.Add(new ApcSlotCell { Size = new Size(S(120), S(80)), Text = "B4", Status = StatusKind.Alarm });
+            Body.Controls.Add(slots);
+            Body.Controls.Add(Row(Caption("도식 칸 (ApcSlotCell): 순번이 칸 크기만큼 커짐 + 아래 한 줄 — 배치는 ApcLayout.Slots")));
+
             var judges = Flow();
             judges.Controls.Add(Judge("READY", "시리얼을 스캔하세요", StatusKind.Stop));
             judges.Controls.Add(Judge("OK", "하중 15.7 kN · 변위 12.1 mm", StatusKind.Run));

@@ -51,11 +51,20 @@ namespace APC.UI.Checks
             Check(ApcJudgePanel.SubTextPx(ApcJudgePanel.SubTextHeight(ApcTheme.Px(100)), 16f) == 16f, "judge: small panel guidance stays body size");
         }
 
+        /// <summary>도식 칸: 순번은 칸이 클수록 커지고(1130 M1·1203 P1 팔레트·대차), 작은 칸에서도 본문보다 작아지지 않으며, 폭에 맞게 줄어든다.</summary>
+        private static void CheckSlotCell()
+        {
+            Check(ApcSlotCell.NumberPx(ApcTheme.Px(270), ApcTheme.Px(590), 1, 16f) > 16f * 4, "slot cell: number grows with a big cell");
+            Check(ApcSlotCell.NumberPx(ApcTheme.Px(20), ApcTheme.Px(40), 1, 16f) == 16f, "slot cell: tiny cell keeps body size");
+            Check(ApcSlotCell.NumberPx(ApcTheme.Px(400), ApcTheme.Px(60), 4, 16f) <= ApcTheme.Px(60) / 3f + 0.01f, "slot cell: long text narrows to the width");
+        }
+
         private static void RunDisplayChecks()
         {
             CheckSlots();
             CheckBar();
             CheckJudgeSubText();
+            CheckSlotCell();
             double lo, hi, step;
             ApcTrendChart.NiceRange(157.6, 176.4, 5, out lo, out hi, out step);
             Check(lo == 155 && hi == 180 && step == 5, "trend: nice range 155~180 step 5 (was " + lo + "~" + hi + " / " + step + ")");
