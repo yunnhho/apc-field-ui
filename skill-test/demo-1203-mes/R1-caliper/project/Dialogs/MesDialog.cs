@@ -9,10 +9,10 @@ namespace CaliperMES.Dialogs
     /// <summary>dialog 공통 도우미: 스캔 전용 사원증 칸, 빈 상태로 시작하는 콤보, 이름-값 줄, 막힌 이유 문구.</summary>
     internal abstract class MesDialog : ApcForm
     {
-        /// <summary>스캔으로만 채우는 사원증 칸(입력·편집 불가). Attach는 호출한 dialog 생성자에서.</summary>
+        /// <summary>사원증 칸: 스캔 또는 사번 입력 + Enter. Attach는 호출한 dialog 생성자에서.</summary>
         protected ApcScanBox BadgeBox(Predicate<string> accepts)
         {
-            var box = new ApcScanBox { ScanOnly = true, Accepts = accepts };
+            var box = new ApcScanBox { Accepts = accepts };
             box.Attach(this);
             box.Scanned += OnBadgeScanned;   // 먼저 연결 → 다른 Scanned 처리(거부)가 끝난 뒤 결과를 본다
             return box;
@@ -27,7 +27,9 @@ namespace CaliperMES.Dialogs
         protected string CodeOf(ApcScanBox box)
         {
             string code;
-            return _badgeCodes.TryGetValue(box, out code) ? code : "";
+            if (!_badgeCodes.TryGetValue(box, out code)) return "";
+            // 받은 뒤 손으로 고쳤으면(Enter 전) 받은 사번이 아니다
+            return box.Text == code || box.Text.EndsWith("(" + code + ")") ? code : "";
         }
 
         private void OnBadgeScanned(object sender, ScanEventArgs e)
