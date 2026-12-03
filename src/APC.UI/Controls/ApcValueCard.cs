@@ -13,6 +13,7 @@ namespace APC.UI.Controls
     /// Current-value card: title band (grid header gradient, lamp on the right with ShowLamp) + big value and unit + one line below (reference, range, received time, etc.).
     /// Value color follows Status: status color only for warning/alarm, dimmed for stop. Thick alarm-color border on alarm. Empty Value = value and unit both blank.
     /// A card with two values sets the value and Footer text colors separately with ValueStatus/FooterStatus, by each item's verdict (lamp and border follow Status).
+    /// Value size follows the card height: the big value is 55 % of the value area (card height − title band − Footer line, if any), up to 64 px scaled. To make the number bigger, make the card (its Columns row) taller; a Footer takes height from the value. No font property is needed.
     /// </summary>
     public class ApcValueCard : Control
     {
